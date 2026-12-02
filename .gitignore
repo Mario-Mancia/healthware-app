@@ -34,3 +34,5 @@ Thumbs.db
 .backup-tickets/
 
 .backup-notificaciones-clinicas/
+
+.backup-fase0/

@@ -30,6 +30,7 @@ class UsuarioSeeder extends Seeder
                 'apellidos' => 'Mancía',
                 'contrasenha' => env('ADMIN_CONTRASENHA', 'HealthWare#2026'),
                 'telefono' => 12345678,
+                'salario' => 2200.00,
                 'debe_cambiar_contrasenha' => false,
             ]
         );

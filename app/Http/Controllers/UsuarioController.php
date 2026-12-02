@@ -81,7 +81,7 @@ class UsuarioController extends Controller
             );
         }
 
-        return response()->json($usuario->load('doctor'));
+        return response()->json($usuario->load('doctor')->makeVisible('salario'));
     }
 
     /**
@@ -97,6 +97,11 @@ class UsuarioController extends Controller
         if (!blank($datos['contrasenha'] ?? null)) {
             $datos['debe_cambiar_contrasenha'] = true;
         }
+
+        // El monto del salario no se guarda en la bitácora: solo que cambió.
+        $salarioAnterior = $usuario->salario === null ? null : round((float) $usuario->salario, 2);
+        $salarioNuevo = blank($datos['salario'] ?? null) ? null : round((float) $datos['salario'], 2);
+        $cambiaSalario = array_key_exists('salario', $datos) && $salarioAnterior !== $salarioNuevo;
 
         $cambiaRolOEstado =
             (int) $datos['id_rol'] !== (int) $usuario->id_rol ||
@@ -128,7 +133,7 @@ class UsuarioController extends Controller
                 Bitacora::ACTUALIZADO,
                 'USUARIOS',
                 $usuario->getKey(),
-                'Usuario actualizado correctamente: '
+                ($cambiaSalario ? 'Usuario actualizado correctamente (incluye cambio de salario): ' : 'Usuario actualizado correctamente: ')
                 . trim($usuario->nombres . ' ' . $usuario->apellidos)
                 . ' (' . $usuario->correo . ')'
             );

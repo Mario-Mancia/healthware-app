@@ -67,6 +67,10 @@ class InsertarUsuarioRequest extends FormRequest
 
             'telefono.string' => 'El teléfono debe ser texto.',
             'telefono.max' => 'El teléfono no debe exceder los 25 caracteres.',
+
+            'salario.numeric' => 'El salario debe ser un número.',
+            'salario.min' => 'El salario no puede ser negativo.',
+            'salario.max' => 'El salario no debe exceder 99,999,999.99.',
         ];
     }
 

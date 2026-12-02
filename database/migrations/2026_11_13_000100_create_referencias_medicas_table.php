@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,6 +12,9 @@ return new class extends Migration
      * Una referencia es la solicitud de un médico para que otro especialista
      * (o un médico de cierta especialidad) atienda a un paciente. No crea la
      * cita: recepción la programa después.
+     *
+     * Cierra además el ciclo citas ↔ referencias_medicas: citas.id_referencia_medica
+     * se crea sin llave foránea y se enlaza aquí, ya con ambas tablas creadas.
      */
     public function up(): void
     {
@@ -72,6 +74,13 @@ return new class extends Migration
             $table->index('id_doctor_destino');
             $table->index('id_paciente');
         });
+
+        Schema::table('citas', function (Blueprint $table) {
+            $table->foreign('id_referencia_medica')
+                ->references('id')
+                ->on('referencias_medicas')
+                ->nullOnDelete();
+        });
     }
 
     /**
@@ -79,6 +88,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('citas', function (Blueprint $table) {
+            $table->dropForeign(['id_referencia_medica']);
+        });
+
         Schema::dropIfExists('referencias_medicas');
     }
 };
+

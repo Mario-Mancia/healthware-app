@@ -32,10 +32,13 @@ class Usuario extends Authenticatable
         'contrasenha',
         'telefono',
         'foto_perfil',
+        'salario',
         'debe_cambiar_contrasenha',
     ];
 
     protected $hidden = [
+        // Sueldo: solo se expone de forma explícita en el módulo de usuarios (makeVisible).
+        'salario',
         'contrasenha'
     ];
 
@@ -44,6 +47,7 @@ class Usuario extends Authenticatable
         'id_estado' => 'integer',
         'contrasenha' => 'hashed',
         'debe_cambiar_contrasenha' => 'boolean',
+        'salario' => 'decimal:2',
     ];
 
     public const ESTADO_ELIMINADO = 3;
@@ -184,6 +188,13 @@ class Usuario extends Authenticatable
                 'nullable',
                 'string',
                 'max:25',
+            ],
+
+            'salario' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:99999999.99',
             ],
 
             'debe_cambiar_contrasenha' => [

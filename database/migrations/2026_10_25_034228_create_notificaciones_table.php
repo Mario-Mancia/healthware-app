@@ -23,8 +23,18 @@ return new class extends Migration
 
             $table->text('mensaje');
 
+            // Pantalla relacionada que se abre desde la notificación (una
+            // referencia, una cita, una tarea...). Ruta relativa.
+            $table->string('enlace', 255)->nullable();
+
             $table->timestamp('leido_en')->nullable();
             $table->timestamps();
+
+            // Bandeja de cada usuario (por fecha y estado de lectura) y purga
+            // de las notificaciones de más de 30 días.
+            $table->index(['id_usuario', 'created_at']);
+            $table->index(['id_usuario', 'leido_en']);
+            $table->index('created_at');
         });
     }
 
@@ -36,3 +46,4 @@ return new class extends Migration
         Schema::dropIfExists('notificaciones');
     }
 };
+

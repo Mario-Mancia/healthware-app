@@ -483,6 +483,29 @@
                                     </div>
                                 </div>
 
+                                {{-- SALARIO (opcional; solo lo gestiona el administrador) --}}
+                                <div class="col-md-6">
+                                    <label for="nuevo_salario" class="form-label">
+                                        Salario mensual (opcional)
+                                    </label>
+
+                                    <div class="input-group hw-money-field">
+                                        <span class="input-group-text">$</span>
+
+                                        <input type="number"
+                                               name="salario"
+                                               id="nuevo_salario"
+                                               class="form-control"
+                                               placeholder="0.00"
+                                               min="0"
+                                               max="99999999.99"
+                                               step="0.01"
+                                               inputmode="decimal"
+                                               value="{{ old('salario') }}"
+                                               autocomplete="off">
+                                    </div>
+                                </div>
+
                             </div>
 
                         </div>
@@ -847,6 +870,28 @@
                                                placeholder="0000 0000"
                                                maxlength="25"
                                                autocomplete="tel-national">
+                                    </div>
+                                </div>
+
+                                {{-- SALARIO (opcional; solo lo gestiona el administrador) --}}
+                                <div class="col-md-6">
+                                    <label for="editar_salario" class="form-label">
+                                        Salario mensual (opcional)
+                                    </label>
+
+                                    <div class="input-group hw-money-field">
+                                        <span class="input-group-text">$</span>
+
+                                        <input type="number"
+                                               name="salario"
+                                               id="editar_salario"
+                                               class="form-control"
+                                               placeholder="0.00"
+                                               min="0"
+                                               max="99999999.99"
+                                               step="0.01"
+                                               inputmode="decimal"
+                                               autocomplete="off">
                                     </div>
                                 </div>
 

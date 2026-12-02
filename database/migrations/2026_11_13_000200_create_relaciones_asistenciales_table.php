@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -68,72 +67,6 @@ return new class extends Migration
             $table->index(['id_paciente', 'id_doctor', 'estado']);
             $table->index(['id_doctor', 'estado']);
         });
-
-        $this->conservarAtencionesExistentes();
-    }
-
-    /**
-     * Las citas vigentes y las atenciones ya registradas antes de esta
-     * migración generan su relación asistencial, para que ningún médico
-     * pierda el acceso a los pacientes que ya atendía.
-     */
-    private function conservarAtencionesExistentes(): void
-    {
-        $ahora = now();
-        $vistos = [];
-
-        $citas = DB::table('citas')
-            ->whereNotIn('estado', ['cancelada', 'no_asistio'])
-            ->orderBy('id')
-            ->get(['id', 'id_paciente', 'id_doctor']);
-
-        foreach ($citas as $cita) {
-            $clave = $cita->id_paciente . '-' . $cita->id_doctor;
-
-            if (isset($vistos[$clave])) {
-                continue;
-            }
-
-            $vistos[$clave] = true;
-
-            DB::table('relaciones_asistenciales')->insert([
-                'id_paciente' => $cita->id_paciente,
-                'id_doctor' => $cita->id_doctor,
-                'id_cita' => $cita->id,
-                'tipo_relacion' => 'principal',
-                'estado' => 'activa',
-                'fecha_inicio' => $ahora,
-                'motivo' => 'Relación generada a partir de una cita existente.',
-                'created_at' => $ahora,
-                'updated_at' => $ahora,
-            ]);
-        }
-
-        $registros = DB::table('registros_medicos')
-            ->whereNull('deleted_at')
-            ->orderBy('id')
-            ->get(['id_paciente', 'id_doctor']);
-
-        foreach ($registros as $registro) {
-            $clave = $registro->id_paciente . '-' . $registro->id_doctor;
-
-            if (isset($vistos[$clave])) {
-                continue;
-            }
-
-            $vistos[$clave] = true;
-
-            DB::table('relaciones_asistenciales')->insert([
-                'id_paciente' => $registro->id_paciente,
-                'id_doctor' => $registro->id_doctor,
-                'tipo_relacion' => 'seguimiento',
-                'estado' => 'activa',
-                'fecha_inicio' => $ahora,
-                'motivo' => 'Relación generada a partir de una atención ya registrada.',
-                'created_at' => $ahora,
-                'updated_at' => $ahora,
-            ]);
-        }
     }
 
     /**
@@ -144,3 +77,4 @@ return new class extends Migration
         Schema::dropIfExists('relaciones_asistenciales');
     }
 };
+

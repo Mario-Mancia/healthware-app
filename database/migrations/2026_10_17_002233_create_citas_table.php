@@ -21,6 +21,14 @@ return new class extends Migration
                 ->constrained('doctores')
                 ->restrictOnDelete();
 
+            // Una referencia puede originar una sola cita (única). La llave
+            // foránea se agrega en create_referencias_medicas_table, porque
+            // referencias_medicas se crea después y depende de registros_medicos,
+            // que a su vez depende de citas.
+            $table->unsignedBigInteger('id_referencia_medica')
+                ->nullable()
+                ->unique();
+
             $table->date('fecha_cita');
 
             $table->time('hora_inicio');
@@ -50,3 +58,4 @@ return new class extends Migration
         Schema::dropIfExists('citas');
     }
 };
+

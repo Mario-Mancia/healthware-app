@@ -63,6 +63,11 @@ class DemoSeeder extends Seeder
                 'apellidos' => $apellidos,
                 'contrasenha' => $contrasenha,
                 'telefono' => '+503 7000-0000',
+                'salario' => match ($rol) {
+                    Usuario::ROL_MEDICO => 1800.00,
+                    Usuario::ROL_CONTADOR => 950.00,
+                    default => 650.00,
+                },
                 'debe_cambiar_contrasenha' => false,
             ]
         );

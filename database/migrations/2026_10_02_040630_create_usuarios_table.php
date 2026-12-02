@@ -35,6 +35,11 @@ return new class extends Migration
             $table->string('foto_perfil', 255)
                 ->nullable();
 
+            // Sueldo mensual bruto del empleado. Solo lo ve y lo edita el
+            // administrador; el modelo lo mantiene oculto en la serialización.
+            $table->decimal('salario', 10, 2)
+                ->nullable();
+
             $table->boolean('debe_cambiar_contrasenha')
                 ->default(false);
 
@@ -50,3 +55,4 @@ return new class extends Migration
         Schema::dropIfExists('usuarios');
     }
 };
+

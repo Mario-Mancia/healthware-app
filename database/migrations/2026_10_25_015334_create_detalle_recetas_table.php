@@ -28,6 +28,14 @@ return new class extends Migration
             $table->string('via_administracion', 50)->nullable();
 
             $table->text('instrucciones')->nullable();
+
+            // Usuario autenticado que realizó el alta (el médico responsable es
+            // otro dato: id_doctor del registro médico).
+            $table->foreignId('id_usuario_creacion')
+                ->nullable()
+                ->constrained('usuarios')
+                ->nullOnDelete();
+
             $table->timestamps();
         });
     }
@@ -40,3 +48,4 @@ return new class extends Migration
         Schema::dropIfExists('detalle_recetas');
     }
 };
+

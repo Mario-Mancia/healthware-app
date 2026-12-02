@@ -39,7 +39,8 @@ const Usuarios = (() => {
         longitudTelefono: 8,
         longitudNombre: 100,
         longitudCorreo: 150,
-        longitudContrasenha: 250
+        longitudContrasenha: 250,
+        salarioMaximo: 99999999.99
     };
 
 
@@ -346,6 +347,24 @@ const Usuarios = (() => {
 
         /*
         |--------------------------------------------------------------------------
+        | SALARIO (opcional)
+        |--------------------------------------------------------------------------
+        */
+
+        const salario = (datos.salario ?? '').trim();
+
+        if (salario !== '') {
+            const monto = Number(salario);
+
+            if (!Number.isFinite(monto) || monto < 0) {
+                errores.salario = 'El salario debe ser un monto igual o mayor que cero.';
+            } else if (monto > CONFIGURACION.salarioMaximo) {
+                errores.salario = 'El salario no puede superar $99,999,999.99.';
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | ROL
         |--------------------------------------------------------------------------
         */
@@ -612,6 +631,9 @@ const Usuarios = (() => {
 
                 formulario.find('[name="telefono"]')
                     .val(normalizarTelefono(usuario.telefono));
+
+                formulario.find('[name="salario"]')
+                    .val(usuario.salario ?? '');
 
                 formulario.find('[name="contrasenha"]')
                     .val('');

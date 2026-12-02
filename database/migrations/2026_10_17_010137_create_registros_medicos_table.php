@@ -31,6 +31,14 @@ return new class extends Migration
             $table->text('motivo_consulta')->nullable();
             $table->text('notas_clinicas')->nullable();
             $table->text('observaciones')->nullable();
+
+            // Usuario autenticado que realizó el alta (el médico responsable es
+            // otro dato: id_doctor del registro médico).
+            $table->foreignId('id_usuario_creacion')
+                ->nullable()
+                ->constrained('usuarios')
+                ->nullOnDelete();
+
             $table->timestamps();
             $table->softDeletes();
 
@@ -46,3 +54,4 @@ return new class extends Migration
         Schema::dropIfExists('registros_medicos');
     }
 };
+

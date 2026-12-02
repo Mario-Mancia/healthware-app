@@ -29,6 +29,14 @@ return new class extends Migration
 
             $table->unsignedSmallInteger('presion_sistolica')->nullable();
             $table->unsignedSmallInteger('presion_diastolica')->nullable();
+
+            // Usuario autenticado que realizó el alta (el médico responsable es
+            // otro dato: id_doctor del registro médico).
+            $table->foreignId('id_usuario_creacion')
+                ->nullable()
+                ->constrained('usuarios')
+                ->nullOnDelete();
+
             $table->timestamps();
         });
     }
@@ -41,3 +49,4 @@ return new class extends Migration
         Schema::dropIfExists('signos_vitales');
     }
 };
+

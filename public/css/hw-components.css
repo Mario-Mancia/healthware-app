@@ -153,6 +153,9 @@ table.dataTable.hw-data-table > thead .sorting::before, table.dataTable.hw-data-
 .hw-phone-field .form-control { border-radius: 0 var(--md-sys-shape-md) var(--md-sys-shape-md) 0; min-height: 3.5rem; }
 .hw-phone-field .input-group-text { min-height: 3.5rem; padding-inline: 0.95rem; }
 .hw-phone-field:focus-within .input-group-text { border-color: var(--md-sys-color-primary); }
+.hw-money-field .form-control { border-radius: 0 var(--md-sys-shape-md) var(--md-sys-shape-md) 0; min-height: 3.5rem; }
+.hw-money-field .input-group-text { min-height: 3.5rem; padding-inline: 0.95rem; }
+.hw-money-field:focus-within .input-group-text { border-color: var(--md-sys-color-primary); }
 
 /* Detalle (modal de consulta) */
 .hw-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin: 0; }
