@@ -1,0 +1,132 @@
+/* ============================================================
+   HEALTHWARE - ESTILOS DE HOSPITALIZACIÓN
+   Archivo: public/css/hospitalizacion.css
+   Se usa en: tipos de sala, salas, camillas, ingresos (listado y detalle).
+   Complementa hw-components.css y clinico.css (líneas dinámicas, totales).
+   ============================================================ */
+
+/* ----- Etiquetas pequeñas (tipo de ingreso, prioridad, identidad provisional) ----- */
+.hosp-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.18rem 0.6rem;
+    color: var(--md-sys-color-on-secondary-container);
+    background-color: var(--md-sys-color-secondary-container);
+    border-radius: var(--md-sys-shape-full);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.hosp-etiqueta .material-symbols-outlined { font-size: 0.95rem; }
+
+.hosp-etiqueta-emergencia,
+.hosp-etiqueta-urgente {
+    color: var(--md-sys-color-on-error-container);
+    background-color: var(--md-sys-color-error-container);
+}
+
+.hosp-etiqueta-prioritaria,
+.hosp-etiqueta-provisional {
+    color: var(--md-sys-color-on-primary-container);
+    background-color: var(--md-sys-color-primary-container);
+}
+
+.hosp-etiquetas { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
+
+/* ----- Avisos dentro de las pantallas ----- */
+.hosp-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin: 0 1.25rem 1.25rem;
+    padding: 0.85rem 1rem;
+    color: var(--md-sys-color-on-secondary-container);
+    background-color: var(--md-sys-color-secondary-container);
+    border-radius: var(--md-sys-shape-lg);
+    font-size: 0.88rem;
+}
+
+.hosp-aviso .material-symbols-outlined { flex-shrink: 0; }
+.hosp-aviso p { margin: 0; }
+
+.hosp-aviso-peligro {
+    color: var(--md-sys-color-on-error-container);
+    background-color: var(--md-sys-color-error-container);
+}
+
+/* ----- Secciones del detalle de un ingreso ----- */
+.hosp-cuerpo { padding: 0 1.25rem 1.25rem; }
+
+.hosp-cuerpo .hw-detail-grid { margin-bottom: 0; }
+
+.hosp-texto {
+    margin: 0;
+    white-space: pre-line;
+    font-size: 0.92rem;
+}
+
+.hosp-bloque { margin-top: 1rem; }
+
+.hosp-bloque h3 {
+    margin: 0 0 0.3rem;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* Tramo de estadía en el que está el paciente ahora */
+.hosp-tramo-actual td { background-color: var(--md-sys-color-primary-container); }
+
+/* ----- Totales acumulados ----- */
+.hosp-totales {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    max-width: 22rem;
+    margin: 0 1.25rem 1.25rem auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.hosp-totales > div { display: flex; justify-content: space-between; gap: 1rem; }
+
+.hosp-totales .is-total {
+    margin-top: 0.3rem;
+    padding: 0.75rem 1rem;
+    color: var(--md-sys-color-on-primary-container);
+    background-color: var(--md-sys-color-primary-container);
+    border-radius: var(--md-sys-shape-md);
+    font-weight: 700;
+}
+
+/* ----- Formularios con bloques que se muestran u ocultan ----- */
+[data-hosp-bloque][hidden] { display: none !important; }
+
+.hosp-interruptor {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-lg);
+}
+
+.hosp-interruptor .form-check-input { margin-top: 0.2rem; }
+.hosp-interruptor strong { display: block; }
+.hosp-interruptor span { color: var(--md-sys-color-on-surface-variant); font-size: 0.82rem; }
+
+/* Mantiene las acciones de la barra del detalle alineadas en pantallas angostas */
+@media (max-width: 575.98px) {
+    .hosp-totales { max-width: none; margin-left: 1.25rem; }
+}
+
+@media print {
+    .hosp-aviso-peligro { border: 1px solid currentColor; }
+}
+
+/* Campos de texto largos dentro de form-floating */
+.hosp-textarea { min-height: 6rem; }

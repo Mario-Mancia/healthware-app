@@ -123,6 +123,40 @@ $menuModulos = [
         ],
     ],
     [
+        'id' => 'hospitalizacion',
+        'titulo' => 'Hospitalización',
+        'icono' => 'local_hospital',
+        'enlaces' => [
+            [
+                'ruta' => 'ingresos',
+                'etiqueta' => 'Ingresos',
+                'icono' => 'bed',
+                'roles' => $rolesTodos,
+                'rutas_activas' => [
+                    'ingresos.detalle',
+                ],
+            ],
+            [
+                'ruta' => 'camillas',
+                'etiqueta' => 'Camillas',
+                'icono' => 'king_bed',
+                'roles' => $rolesTodos,
+            ],
+            [
+                'ruta' => 'salas',
+                'etiqueta' => 'Salas',
+                'icono' => 'meeting_room',
+                'roles' => $rolesTodos,
+            ],
+            [
+                'ruta' => 'tipos_sala',
+                'etiqueta' => 'Tipos de sala',
+                'icono' => 'apartment',
+                'roles' => $rolesTodos,
+            ],
+        ],
+    ],
+    [
         'id' => 'personal',
         'titulo' => 'Personal médico',
         'icono' => 'badge',
@@ -300,6 +334,7 @@ $menuModulos = [
 $accesosRapidos = [
     ['ruta' => 'pacientes', 'etiqueta' => 'Pacientes', 'icono' => 'groups', 'roles' => $rolesTodos],
     ['ruta' => 'citas', 'etiqueta' => 'Citas médicas', 'icono' => 'calendar_month', 'roles' => $rolesTodos],
+    ['ruta' => 'ingresos', 'etiqueta' => 'Ingresos', 'icono' => 'bed', 'roles' => $rolesTodos],
     ['ruta' => 'doctores', 'etiqueta' => 'Doctores', 'icono' => 'medical_services', 'roles' => $rolesTodos],
     ['ruta' => 'registros_medicos', 'etiqueta' => 'Expedientes clínicos', 'icono' => 'clinical_notes', 'roles' => $rolesAdminMedico],
     ['ruta' => 'ordenes', 'etiqueta' => 'Órdenes de servicio', 'icono' => 'assignment', 'roles' => $rolesTodosConContador],
