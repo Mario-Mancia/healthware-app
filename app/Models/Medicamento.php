@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,8 +19,23 @@ class Medicamento extends Model
         'principio_activo',
         'presentacion',
         'concentracion',
+        'precio',
         'descripcion',
     ];
+
+    protected $casts = [
+        'precio' => 'decimal:2',
+    ];
+
+    // Relaciones
+
+    /**
+     * Usos del medicamento registrados durante ingresos hospitalarios.
+     */
+    public function usosEnIngresos(): HasMany
+    {
+        return $this->hasMany(IngresoMedicamento::class, 'id_medicamento');
+    }
 
     /**
      * Reglas de validación para el modelo.
@@ -51,6 +67,13 @@ class Medicamento extends Model
                 'nullable',
                 'string',
                 'max:150',
+            ],
+
+            'precio' => [
+                'required',
+                'numeric',
+                'min:0',
+                'max:99999999.99',
             ],
         ];
     }

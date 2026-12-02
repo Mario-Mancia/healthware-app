@@ -30,6 +30,10 @@ return new class extends Migration
 
             $table->string('numero_identificacion', 10)->unique();
 
+            // Paciente de emergencia sin documento: su identificación es
+            // provisional (EMG-000001) hasta que se regulariza con el real.
+            $table->boolean('identidad_provisional')->default(false);
+
             $table->string('telefono', 25)->nullable();
             $table->string('correo', 150)->nullable();
 
@@ -51,3 +55,4 @@ return new class extends Migration
         Schema::dropIfExists('pacientes');
     }
 };
+

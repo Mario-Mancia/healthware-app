@@ -78,6 +78,14 @@ class Orden extends Model
         return $this->hasOne(Factura::class, 'id_orden')->latestOfMany();
     }
 
+    /**
+     * Ingreso hospitalario que originó la orden (órdenes de alta).
+     */
+    public function ingreso(): HasOne
+    {
+        return $this->hasOne(Ingreso::class, 'id_orden');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Validaciones

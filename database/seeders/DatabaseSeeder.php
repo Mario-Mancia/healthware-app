@@ -24,6 +24,9 @@ class DatabaseSeeder extends Seeder
             AlergiaSeeder::class,
             MedicamentoSeeder::class,
             ServicioSeeder::class,
+            ServicioHospitalarioSeeder::class,
+            TipoSalaSeeder::class,
+            SalaSeeder::class,
             UsuarioSeeder::class,
             TarjetaPruebaSeeder::class,
         ]);

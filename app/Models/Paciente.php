@@ -29,11 +29,13 @@ class Paciente extends Model
         'nombre_contacto_emergencia',
         'telefono_contacto_emergencia',
         'parentesco_contacto_emergencia',
+        'identidad_provisional',
     ];
 
     protected $casts = [
         'fecha_nacimiento' => 'date',
         'id_tipo_sanguineo' => 'integer',
+        'identidad_provisional' => 'boolean',
     ];
 
     /*
@@ -81,6 +83,48 @@ class Paciente extends Model
     public function ordenes(): HasMany
     {
         return $this->hasMany(Orden::class, 'id_paciente');
+    }
+
+    /**
+     * Ingresos hospitalarios del paciente.
+     */
+    public function ingresos(): HasMany
+    {
+        return $this->hasMany(Ingreso::class, 'id_paciente');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Identidad provisional (pacientes de emergencia sin documento)
+    |--------------------------------------------------------------------------
+    */
+
+    /** Prefijo de la identificación provisional: EMG-000001 (10 caracteres). */
+    public const PREFIJO_PROVISIONAL = 'EMG-';
+
+    /**
+     * Indica si el paciente todavía tiene una identificación provisional.
+     */
+    public function esProvisional(): bool
+    {
+        return (bool) $this->identidad_provisional;
+    }
+
+    /**
+     * Siguiente identificación provisional (debe llamarse dentro de una
+     * transacción). Cuenta también a los pacientes en la papelera.
+     */
+    public static function generarIdentificacionProvisional(): string
+    {
+        $ultimo = static::withTrashed()
+            ->where('numero_identificacion', 'like', self::PREFIJO_PROVISIONAL . '%')
+            ->lockForUpdate()
+            ->orderByDesc('numero_identificacion')
+            ->value('numero_identificacion');
+
+        $siguiente = $ultimo ? ((int) substr($ultimo, strlen(self::PREFIJO_PROVISIONAL))) + 1 : 1;
+
+        return self::PREFIJO_PROVISIONAL . str_pad((string) $siguiente, 6, '0', STR_PAD_LEFT);
     }
 
     /*
@@ -248,6 +292,14 @@ class Paciente extends Model
             $datos,
             $id
         );
+
+        // Se regulariza la identidad: al registrar un documento real deja de ser provisional.
+        if (
+            $paciente->identidad_provisional
+            && !str_starts_with((string) $datosValidados['numero_identificacion'], self::PREFIJO_PROVISIONAL)
+        ) {
+            $datosValidados['identidad_provisional'] = false;
+        }
 
         return $paciente->update($datosValidados);
     }

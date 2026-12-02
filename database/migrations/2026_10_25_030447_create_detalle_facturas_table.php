@@ -17,8 +17,15 @@ return new class extends Migration
                 ->constrained('facturas')
                 ->cascadeOnDelete();
 
+            // Igual que en detalle_ordenes: un servicio o un medicamento.
             $table->foreignId('id_servicio')
+                ->nullable()
                 ->constrained('servicios')
+                ->restrictOnDelete();
+
+            $table->foreignId('id_medicamento')
+                ->nullable()
+                ->constrained('medicamentos')
                 ->restrictOnDelete();
 
             $table->string('descripcion')->nullable();
@@ -40,3 +47,4 @@ return new class extends Migration
         Schema::dropIfExists('detalle_facturas');
     }
 };
+

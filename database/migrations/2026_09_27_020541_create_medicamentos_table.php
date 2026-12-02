@@ -18,6 +18,11 @@ return new class extends Migration
             $table->string('presentacion', 100)->nullable();
             $table->string('concentracion', 100)->nullable();
             $table->string('descripcion', 150)->nullable();
+
+            // Precio por unidad (tableta, cápsula, frasco...): se cobra cuando
+            // el medicamento se usa durante un ingreso hospitalario.
+            $table->decimal('precio', 10, 2)->default(0);
+
             $table->timestamps();
         });
     }
@@ -30,3 +35,4 @@ return new class extends Migration
         Schema::dropIfExists('medicamentos');
     }
 };
+

@@ -44,6 +44,10 @@ class InsertarMedicamentoRequest extends FormRequest
             'descripcion.required' => 'La descripción es obligatorio.',
             'descripcion.string' => 'La descripción debe ser texto.',
             'descripcion.max' => 'La descripción no debe exceder los 150 caracteres.',
+            'precio.required' => 'El precio es obligatorio.',
+            'precio.numeric' => 'El precio debe ser un número.',
+            'precio.min' => 'El precio no puede ser negativo.',
+            'precio.max' => 'El precio es demasiado grande.',
         ];
     }
 }

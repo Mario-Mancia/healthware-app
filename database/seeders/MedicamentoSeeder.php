@@ -20,6 +20,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Analgésico y antipirético.',
+                'precio' => 0.15,
             ],
             [
                 'nombre' => 'Amoxicilina',
@@ -27,6 +28,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Cápsula',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Antibiótico de amplio espectro.',
+                'precio' => 0.45,
             ],
             [
                 'nombre' => 'Ibuprofeno',
@@ -34,6 +36,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '400 mg',
                 'descripcion' => 'Analgésico, antiinflamatorio y antipirético.',
+                'precio' => 0.20,
             ],
             [
                 'nombre' => 'Omeprazol',
@@ -41,6 +44,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Cápsula',
                 'concentracion' => '20 mg',
                 'descripcion' => 'Medicamento utilizado para reducir la producción de ácido gástrico.',
+                'precio' => 0.30,
             ],
             [
                 'nombre' => 'Loratadina',
@@ -48,6 +52,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '10 mg',
                 'descripcion' => 'Antihistamínico utilizado para tratar síntomas de alergia.',
+                'precio' => 0.25,
             ],
             [
                 'nombre' => 'Losartán',
@@ -55,6 +60,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '50 mg',
                 'descripcion' => 'Medicamento utilizado para el control de la presión arterial.',
+                'precio' => 0.30,
             ],
             [
                 'nombre' => 'Metformina',
@@ -62,6 +68,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '850 mg',
                 'descripcion' => 'Medicamento utilizado para el control de la glucosa en sangre.',
+                'precio' => 0.20,
             ],
             [
                 'nombre' => 'Salbutamol',
@@ -69,6 +76,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Inhalador',
                 'concentracion' => '100 mcg/dosis',
                 'descripcion' => 'Broncodilatador utilizado para aliviar síntomas respiratorios.',
+                'precio' => 6.50,
             ],
             [
                 'nombre' => 'Aspirina',
@@ -76,6 +84,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '100 mg',
                 'descripcion' => 'Medicamento con efecto antiagregante plaquetario utilizado en determinadas condiciones cardiovasculares.',
+                'precio' => 0.15,
             ],
             [
                 'nombre' => 'Diclofenaco',
@@ -83,6 +92,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '50 mg',
                 'descripcion' => 'Antiinflamatorio no esteroideo utilizado para aliviar dolor e inflamación.',
+                'precio' => 0.25,
             ],
             [
                 'nombre' => 'Naproxeno',
@@ -90,6 +100,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Antiinflamatorio no esteroideo utilizado para tratar dolor e inflamación.',
+                'precio' => 0.30,
             ],
             [
                 'nombre' => 'Azitromicina',
@@ -97,6 +108,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Antibiótico macrólido utilizado para tratar determinadas infecciones bacterianas.',
+                'precio' => 1.80,
             ],
             [
                 'nombre' => 'Cefalexina',
@@ -104,6 +116,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Cápsula',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Antibiótico perteneciente al grupo de las cefalosporinas.',
+                'precio' => 0.50,
             ],
             [
                 'nombre' => 'Metronidazol',
@@ -111,6 +124,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Antibiótico y antiparasitario utilizado para tratar determinadas infecciones.',
+                'precio' => 0.25,
             ],
             [
                 'nombre' => 'Ciprofloxacino',
@@ -118,6 +132,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '500 mg',
                 'descripcion' => 'Antibiótico perteneciente al grupo de las fluoroquinolonas.',
+                'precio' => 0.60,
             ],
             [
                 'nombre' => 'Cetirizina',
@@ -125,6 +140,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '10 mg',
                 'descripcion' => 'Antihistamínico utilizado para aliviar síntomas de alergias.',
+                'precio' => 0.25,
             ],
             [
                 'nombre' => 'Dexametasona',
@@ -132,6 +148,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '4 mg',
                 'descripcion' => 'Corticoide utilizado para reducir procesos inflamatorios y determinadas reacciones alérgicas.',
+                'precio' => 0.35,
             ],
             [
                 'nombre' => 'Prednisona',
@@ -139,6 +156,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '20 mg',
                 'descripcion' => 'Corticoide utilizado para tratar diversas condiciones inflamatorias.',
+                'precio' => 0.30,
             ],
             [
                 'nombre' => 'Hidroclorotiazida',
@@ -146,6 +164,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '25 mg',
                 'descripcion' => 'Diurético utilizado principalmente para el tratamiento de la hipertensión arterial.',
+                'precio' => 0.15,
             ],
             [
                 'nombre' => 'Amlodipino',
@@ -153,6 +172,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '5 mg',
                 'descripcion' => 'Medicamento utilizado para el tratamiento de la hipertensión arterial y algunas enfermedades cardiovasculares.',
+                'precio' => 0.25,
             ],
             [
                 'nombre' => 'Enalapril',
@@ -160,6 +180,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '10 mg',
                 'descripcion' => 'Medicamento utilizado para el tratamiento de la hipertensión arterial y la insuficiencia cardíaca.',
+                'precio' => 0.20,
             ],
             [
                 'nombre' => 'Atorvastatina',
@@ -167,6 +188,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '20 mg',
                 'descripcion' => 'Medicamento utilizado para reducir los niveles de colesterol en sangre.',
+                'precio' => 0.55,
             ],
             [
                 'nombre' => 'Levotiroxina',
@@ -174,6 +196,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '50 mcg',
                 'descripcion' => 'Hormona tiroidea utilizada como tratamiento de reemplazo en el hipotiroidismo.',
+                'precio' => 0.35,
             ],
             [
                 'nombre' => 'Glibenclamida',
@@ -181,6 +204,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '5 mg',
                 'descripcion' => 'Medicamento antidiabético utilizado para ayudar a controlar la glucosa en sangre.',
+                'precio' => 0.15,
             ],
             [
                 'nombre' => 'Furosemida',
@@ -188,6 +212,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '40 mg',
                 'descripcion' => 'Diurético utilizado para tratar la retención de líquidos y determinadas condiciones cardiovasculares.',
+                'precio' => 0.20,
             ],
             [
                 'nombre' => 'Acetaminofén',
@@ -195,6 +220,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Jarabe',
                 'concentracion' => '160 mg/5 mL',
                 'descripcion' => 'Analgésico y antipirético en presentación líquida.',
+                'precio' => 3.75,
             ],
             [
                 'nombre' => 'Ambroxol',
@@ -202,6 +228,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Jarabe',
                 'concentracion' => '15 mg/5 mL',
                 'descripcion' => 'Mucolítico utilizado para facilitar la expulsión de secreciones respiratorias.',
+                'precio' => 4.25,
             ],
             [
                 'nombre' => 'Loperamida',
@@ -209,6 +236,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Cápsula',
                 'concentracion' => '2 mg',
                 'descripcion' => 'Medicamento utilizado para el tratamiento sintomático de la diarrea.',
+                'precio' => 0.30,
             ],
             [
                 'nombre' => 'Ondansetrón',
@@ -216,6 +244,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '4 mg',
                 'descripcion' => 'Medicamento utilizado para prevenir y controlar las náuseas y los vómitos.',
+                'precio' => 0.90,
             ],
             [
                 'nombre' => 'Budesonida',
@@ -223,6 +252,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Inhalador',
                 'concentracion' => '200 mcg/dosis',
                 'descripcion' => 'Corticoide inhalado utilizado para controlar la inflamación de las vías respiratorias.',
+                'precio' => 12.00,
             ],
             [
                 'nombre' => 'Clotrimazol',
@@ -230,6 +260,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Crema',
                 'concentracion' => '1%',
                 'descripcion' => 'Antifúngico tópico utilizado para tratar infecciones por hongos en la piel.',
+                'precio' => 3.50,
             ],
             [
                 'nombre' => 'Acetaminofén',
@@ -237,6 +268,7 @@ class MedicamentoSeeder extends Seeder
                 'presentacion' => 'Tableta',
                 'concentracion' => '500mg',
                 'descripcion' => 'Tabletas analgésicas para el dolor local.',
+                'precio' => 0.15,
             ],
         ];
 
@@ -245,3 +277,4 @@ class MedicamentoSeeder extends Seeder
         }
     }
 }
+

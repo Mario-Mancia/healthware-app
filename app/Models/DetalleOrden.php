@@ -16,6 +16,7 @@ class DetalleOrden extends Model
     protected $fillable = [
         'id_orden',
         'id_servicio',
+        'id_medicamento',
         'descripcion',
         'cantidad',
         'precio_unitario',
@@ -25,6 +26,7 @@ class DetalleOrden extends Model
     protected $casts = [
         'id_orden' => 'integer',
         'id_servicio' => 'integer',
+        'id_medicamento' => 'integer',
         'cantidad' => 'decimal:2',
         'precio_unitario' => 'decimal:2',
         'subtotal' => 'decimal:2',
@@ -38,6 +40,14 @@ class DetalleOrden extends Model
     public function servicio(): BelongsTo
     {
         return $this->belongsTo(Servicio::class, 'id_servicio');
+    }
+
+    /**
+     * Medicamento de la línea (solo en las órdenes de alta hospitalaria).
+     */
+    public function medicamento(): BelongsTo
+    {
+        return $this->belongsTo(Medicamento::class, 'id_medicamento');
     }
 
     public static function validaciones(): array

@@ -32,6 +32,7 @@ const CONFIG = {
             "principio_activo": { etiqueta: "Principio activo", tipo: "text", requerido: false, max: 150 },
             "presentacion": { etiqueta: "Presentación", tipo: "text", requerido: false, max: 100 },
             "concentracion": { etiqueta: "Concentración", tipo: "text", requerido: false, max: 100 },
+            "precio": { etiqueta: "Precio", tipo: "number", requerido: true },
             "descripcion": { etiqueta: "Descripción", tipo: "textarea", requerido: false, max: 150 },
         }
     };
