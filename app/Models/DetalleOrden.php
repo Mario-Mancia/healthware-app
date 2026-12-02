@@ -109,6 +109,28 @@ class DetalleOrden extends Model
         ]);
     }
 
+    /**
+     * Agrega una línea a una orden de alta hospitalaria. A diferencia de
+     * agregar(), el precio no sale del catálogo de hoy sino del que se copió
+     * al registrar el cargo en el ingreso. La línea es un servicio o un
+     * medicamento.
+     */
+    public static function agregarCargo(int $idOrden, array $cargo): DetalleOrden
+    {
+        $cantidad = (float) $cargo['cantidad'];
+        $precio = (float) $cargo['precio_unitario'];
+
+        return static::create([
+            'id_orden' => $idOrden,
+            'id_servicio' => $cargo['id_servicio'] ?? null,
+            'id_medicamento' => $cargo['id_medicamento'] ?? null,
+            'descripcion' => $cargo['descripcion'] ?? null,
+            'cantidad' => $cantidad,
+            'precio_unitario' => $precio,
+            'subtotal' => round($cantidad * $precio, 2),
+        ]);
+    }
+
     public static function insertar(array $datos): DetalleOrden
     {
         $datos = static::rules($datos);

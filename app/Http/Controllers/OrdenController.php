@@ -81,6 +81,12 @@ class OrdenController extends Controller
                 ->with('error', 'No tiene permiso para cancelar esta orden.');
         }
 
+        if ($orden->ingreso()->exists()) {
+            return redirect()
+                ->route('ordenes')
+                ->with('error', 'La orden de un alta hospitalaria no se puede cancelar: debe facturarse.');
+        }
+
         if (Orden::cancelar($orden->getKey())) {
             Bitacora::registrar(
                 Bitacora::ANULADO,

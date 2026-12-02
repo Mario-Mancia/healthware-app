@@ -273,6 +273,61 @@ class AccesoAsistencialService
         );
     }
 
+    /**
+     * Al dar el alta a una emergencia se cierra la relación que ese ingreso
+     * creó, salvo que el médico ya tuviera otro motivo para atender al
+     * paciente: una cita programada, otro ingreso activo o atenciones
+     * registradas antes de la emergencia. Así el acceso de emergencia no se
+     * vuelve permanente.
+     */
+    public function cerrarPorAltaEmergencia(Ingreso $ingreso, ?Usuario $actor): void
+    {
+        if (
+            $ingreso->tipo_ingreso !== Ingreso::TIPO_EMERGENCIA
+            || !$ingreso->id_relacion_asistencial
+        ) {
+            return;
+        }
+
+        $relacion = RelacionAsistencial::query()
+            ->activas()
+            ->whereKey($ingreso->id_relacion_asistencial)
+            ->first();
+
+        if (!$relacion) {
+            return;
+        }
+
+        $citaPendiente = Cita::query()
+            ->where('id_paciente', $relacion->id_paciente)
+            ->where('id_doctor', $relacion->id_doctor)
+            ->whereIn('estado', ['programada', 'reprogramada'])
+            ->exists();
+
+        $otroIngreso = Ingreso::query()
+            ->where('id_paciente', $relacion->id_paciente)
+            ->where('id_doctor', $relacion->id_doctor)
+            ->where('id', '<>', $ingreso->getKey())
+            ->where('estado', Ingreso::ESTADO_ACTIVO)
+            ->exists();
+
+        $atencionPrevia = RegistroMedico::query()
+            ->where('id_paciente', $relacion->id_paciente)
+            ->where('id_doctor', $relacion->id_doctor)
+            ->where('created_at', '<', $ingreso->fecha_ingreso)
+            ->exists();
+
+        if ($citaPendiente || $otroIngreso || $atencionPrevia) {
+            return;
+        }
+
+        $this->cerrar(
+            $relacion,
+            'Alta de la emergencia ' . $ingreso->numero_ingreso . '.',
+            $actor
+        );
+    }
+
     private function hayPrincipalActivo(int $idPaciente, int $idDoctor): bool
     {
         return RelacionAsistencial::query()

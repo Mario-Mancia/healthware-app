@@ -312,6 +312,98 @@ class Orden extends Model
     }
 
     /**
+     * Genera la orden de cobro del alta de un ingreso: una línea por tramo de
+     * estadía, por medicamento y por servicio, con los precios copiados al
+     * registrarlos. Devuelve null si no hay nada que cobrar. Debe llamarse
+     * dentro de una transacción y con los tramos de estadía ya cerrados.
+     */
+    public static function insertarDeAlta(Ingreso $ingreso): ?Orden
+    {
+        $ingreso->load([
+            'estancias.camilla.sala.tipoSala',
+            'medicamentos.medicamento',
+            'servicios.servicio',
+        ]);
+
+        $cargos = [];
+
+        foreach ($ingreso->estancias->sortBy('fecha_inicio') as $tramo) {
+            $camilla = $tramo->camilla;
+
+            $cargos[] = [
+                'id_servicio' => $tramo->id_servicio,
+                'descripcion' => mb_substr(
+                    'Estadía: ' . ($camilla?->sala?->tipoSala?->nombre ?? 'Sala')
+                    . ' · ' . $camilla?->sala?->codigo . '/' . $camilla?->codigo
+                    . ' (' . $tramo->fecha_inicio->format('d/m/Y H:i')
+                    . ' - ' . ($tramo->fecha_fin ?? now())->format('d/m/Y H:i') . ')',
+                    0,
+                    255
+                ),
+                'cantidad' => $tramo->diasCobrables(),
+                'precio_unitario' => (float) $tramo->tarifa_diaria,
+            ];
+        }
+
+        foreach ($ingreso->medicamentos as $uso) {
+            $cargos[] = [
+                'id_medicamento' => $uso->id_medicamento,
+                'descripcion' => mb_substr(
+                    ($uso->medicamento?->nombre ?? 'Medicamento')
+                    . ($uso->dosis ? ' · ' . $uso->dosis : ''),
+                    0,
+                    255
+                ),
+                'cantidad' => (float) $uso->cantidad,
+                'precio_unitario' => (float) $uso->precio_unitario,
+            ];
+        }
+
+        foreach ($ingreso->servicios as $prestado) {
+            $cargos[] = [
+                'id_servicio' => $prestado->id_servicio,
+                'descripcion' => mb_substr(
+                    $prestado->descripcion ?: ($prestado->servicio?->servicio ?? 'Servicio'),
+                    0,
+                    255
+                ),
+                'cantidad' => (float) $prestado->cantidad,
+                'precio_unitario' => (float) $prestado->precio_unitario,
+            ];
+        }
+
+        // Lo que no tiene monto (tramos sin tiempo, cargos en cero) no se cobra.
+        $cargos = array_values(array_filter(
+            $cargos,
+            fn (array $cargo) => round($cargo['cantidad'] * $cargo['precio_unitario'], 2) > 0
+        ));
+
+        if ($cargos === []) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($ingreso, $cargos) {
+            $orden = static::create([
+                'id_paciente' => $ingreso->id_paciente,
+                'numero_orden' => static::generarNumero(),
+                'fecha_orden' => now(),
+                'estado' => self::ESTADO_PENDIENTE,
+                'notas' => 'Alta del ingreso ' . $ingreso->numero_ingreso . '.',
+                'creado_por' => Auth::id(),
+            ]);
+
+            foreach ($cargos as $cargo) {
+                DetalleOrden::agregarCargo($orden->getKey(), $cargo);
+            }
+
+            return $orden->load([
+                'paciente',
+                'detalles',
+            ]);
+        });
+    }
+
+    /**
      * Cancela una orden que todavía no fue facturada.
      */
     public static function cancelar(int $id): bool

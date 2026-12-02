@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CancelarIngresoRequest;
+use App\Http\Requests\DarAltaIngresoRequest;
+use App\Http\Requests\InsertarEmergenciaRequest;
 use App\Http\Requests\InsertarIngresoRequest;
 use App\Http\Requests\TrasladarIngresoRequest;
 use App\Models\AuditoriaExpediente;
@@ -113,6 +115,8 @@ class IngresoController extends Controller
             'medicamentos' => $puedeRegistrar ? Medicamento::mostrarTodos() : collect(),
             'servicios' => $puedeRegistrar ? Servicio::mostrarTodos() : collect(),
             'camillasDisponibles' => $ingreso->esActivo() ? Camilla::mostrarDisponibles() : collect(),
+            'puedeDarAlta' => $puedeRegistrar,
+            'tiposAlta' => Ingreso::TIPOS_ALTA,
         ];
 
         return view('ingresos.detalle', $datos);
@@ -194,6 +198,72 @@ class IngresoController extends Controller
         return redirect()
             ->route('ingresos.detalle', $ingreso->getKey())
             ->with('success', 'Paciente trasladado correctamente.');
+    }
+
+    /**
+     * Registra una emergencia, de un paciente con DUI o de uno desconocido
+     * (que queda con identificación provisional).
+     */
+    public function insertarEmergencia(
+        InsertarEmergenciaRequest $request
+    ): RedirectResponse {
+        $ingreso = $this->servicio->registrarEmergencia(
+            $request->validated(),
+            $this->usuarioActual()
+        );
+
+        Bitacora::registrar(
+            Bitacora::CREADO,
+            'INGRESOS',
+            $ingreso->getKey(),
+            'Ingreso de emergencia registrado: ' . $ingreso->numero_ingreso . '.'
+        );
+
+        return redirect()
+            ->route('ingresos.detalle', $ingreso->getKey())
+            ->with('success', 'Emergencia registrada correctamente.');
+    }
+
+    /**
+     * Da el alta: cierra la estadía y genera la orden de cobro.
+     */
+    public function darAltaIngreso(
+        DarAltaIngresoRequest $request,
+        Ingreso $ingreso
+    ): RedirectResponse {
+        if (!$this->puedeVerIngreso($ingreso)) {
+            return $this->prohibidoRedirigir(
+                'ingresos',
+                'No tiene permiso para modificar este ingreso.'
+            );
+        }
+
+        $ingreso = $this->servicio->darAlta(
+            $ingreso,
+            $request->validated(),
+            $this->usuarioActual()
+        );
+
+        Bitacora::registrar(
+            Bitacora::COMPLETADO,
+            'INGRESOS',
+            $ingreso->getKey(),
+            'Alta del ingreso ' . $ingreso->numero_ingreso
+            . ($ingreso->orden ? '. Orden generada: ' . $ingreso->orden->numero_orden : '')
+            . '.'
+        );
+
+        $mensaje = $ingreso->orden
+            ? 'Alta registrada correctamente. Se generó la orden ' . $ingreso->orden->numero_orden . ' para facturación.'
+            : 'Alta registrada correctamente. No hubo cargos que facturar.';
+
+        if ($ingreso->esEmergencia()) {
+            $mensaje .= ' El acceso al expediente de la emergencia se cerró con el alta.';
+        }
+
+        return redirect()
+            ->route('ingresos.detalle', $ingreso->getKey())
+            ->with('success', $mensaje);
     }
 
     public function cancelarIngreso(

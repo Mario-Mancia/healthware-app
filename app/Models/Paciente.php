@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 class Paciente extends Model
 {
     use HasFactory, SoftDeletes;
@@ -125,6 +126,21 @@ class Paciente extends Model
         $siguiente = $ultimo ? ((int) substr($ultimo, strlen(self::PREFIJO_PROVISIONAL))) + 1 : 1;
 
         return self::PREFIJO_PROVISIONAL . str_pad((string) $siguiente, 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Registra a un paciente de emergencia sin documento: su identificación
+     * es provisional (EMG-000001) hasta que se regularice con la real.
+     */
+    public static function insertarProvisional(array $datos): Paciente
+    {
+        return DB::transaction(function () use ($datos) {
+            $datos['numero_identificacion'] = static::generarIdentificacionProvisional();
+
+            return static::create(
+                static::rules($datos) + ['identidad_provisional' => true]
+            );
+        });
     }
 
     /*

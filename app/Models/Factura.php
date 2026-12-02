@@ -392,6 +392,7 @@ class Factura extends Model
                 DetalleFactura::create([
                     'id_factura' => $factura->getKey(),
                     'id_servicio' => $detalle->id_servicio,
+                    'id_medicamento' => $detalle->id_medicamento,
                     'descripcion' => $detalle->descripcion,
                     'cantidad' => $detalle->cantidad,
                     'precio_unitario' => $detalle->precio_unitario,

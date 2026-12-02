@@ -436,6 +436,7 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
             Route::post('ingresos', [IngresoController::class, 'insertarIngreso'])->name('ingresos.insertar');
             Route::put('ingresos/{ingreso}/trasladar', [IngresoController::class, 'trasladarIngreso'])->whereNumber('ingreso')->name('ingresos.trasladar');
             Route::put('ingresos/{ingreso}/cancelar', [IngresoController::class, 'cancelarIngreso'])->whereNumber('ingreso')->name('ingresos.cancelar');
+            Route::post('ingresos/emergencia', [IngresoController::class, 'insertarEmergencia'])->name('ingresos.emergencia');
 
         });
 
@@ -464,6 +465,8 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
 
             Route::post('ingreso-servicios', [IngresoServicioController::class, 'insertarIngresoServicio'])->name('ingreso_servicios.insertar');
             Route::delete('ingreso-servicios/{ingresoServicio}', [IngresoServicioController::class, 'eliminarIngresoServicio'])->whereNumber('ingresoServicio')->name('ingreso_servicios.eliminar');
+
+            Route::put('ingresos/{ingreso}/alta', [IngresoController::class, 'darAltaIngreso'])->whereNumber('ingreso')->name('ingresos.alta');
 
         });
 

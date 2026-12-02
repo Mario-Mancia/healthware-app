@@ -2,12 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\AccesoExcepcional;
 use App\Models\AuditoriaExpediente;
 use App\Models\Camilla;
 use App\Models\Ingreso;
 use App\Models\IngresoCamilla;
 use App\Models\IngresoMedicamento;
 use App\Models\IngresoServicio;
+use App\Models\Orden;
+use App\Models\Paciente;
+use App\Models\Usuario;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -21,48 +26,155 @@ use Illuminate\Validation\ValidationException;
  *    historial de tramos es lo que se cobra como estadía.
  *  - Cancelar solo es posible mientras el ingreso no tenga cargos; si ya
  *    hubo atención, corresponde dar el alta.
+ *  - Una emergencia puede ser de un paciente sin documento (se crea con
+ *    identificación provisional) o de uno ya registrado; si el médico que la
+ *    registra no lo atiende, el acceso a su expediente pasa por un acceso
+ *    excepcional (justificado, de lectura, auditado).
+ *  - El alta cierra la estadía, genera la orden de cobro (estadía,
+ *    medicamentos y servicios con los precios copiados al registrarlos) y,
+ *    en una emergencia, cierra la relación asistencial que el ingreso creó.
  *  - Todo se hace en transacción y con el ingreso bloqueado, y deja rastro
  *    en la auditoría del expediente (sin copiar contenido clínico).
  */
 class IngresoService
 {
-    public function __construct(private readonly AccesoAsistencialService $acceso)
-    {
+    public function __construct(
+        private readonly AccesoAsistencialService $acceso,
+        private readonly AccesoExcepcionalService $accesoExcepcional
+    ) {
     }
 
     /**
-     * Registra un ingreso con su primera camilla.
+     * Registra un ingreso (observación u hospitalización) con su primera
+     * camilla.
      */
     public function registrar(array $datos): Ingreso
     {
-        return DB::transaction(function () use ($datos) {
-            $relacion = $this->acceso->activarPorIngreso(
-                (int) ($datos['id_paciente'] ?? 0),
-                (int) ($datos['id_doctor'] ?? 0),
-                !empty($datos['id_cita']) ? (int) $datos['id_cita'] : null,
-                'Ingreso hospitalario registrado.'
-            );
+        return DB::transaction(fn () => $this->abrirIngreso(
+            $datos,
+            [],
+            'Ingreso hospitalario registrado.',
+            []
+        ));
+    }
 
-            $ingreso = Ingreso::insertar($datos, [
-                'id_relacion_asistencial' => $relacion->getKey(),
+    /**
+     * Registra una emergencia. Si el paciente no tiene documento se crea con
+     * identificación provisional; si ya existe y quien la registra es un
+     * médico que no lo atiende, se solicita un acceso excepcional con la
+     * justificación indicada.
+     */
+    public function registrarEmergencia(array $datos, Usuario $actor): Ingreso
+    {
+        return DB::transaction(function () use ($datos, $actor) {
+            $this->exigirCamillaDeEmergencia((int) ($datos['id_camilla'] ?? 0));
+
+            $vinculos = [];
+            $auditoria = [];
+
+            if (!empty($datos['paciente_desconocido'])) {
+                $paciente = Paciente::insertarProvisional([
+                    'nombres' => trim((string) ($datos['nombres'] ?? '')) ?: 'Paciente',
+                    'apellidos' => trim((string) ($datos['apellidos'] ?? '')) ?: 'sin identificar',
+                    'genero' => $datos['genero'] ?? null,
+                    'fecha_nacimiento' => now()->subYears((int) ($datos['edad_aproximada'] ?? 0))->toDateString(),
+                    'nombre_contacto_emergencia' => $datos['nombre_contacto_emergencia'] ?? null,
+                    'telefono_contacto_emergencia' => $datos['telefono_contacto_emergencia'] ?? null,
+                ]);
+
+                $auditoria['paciente_provisional'] = $paciente->numero_identificacion;
+            } else {
+                $paciente = Paciente::findOrFail((int) ($datos['id_paciente'] ?? 0));
+
+                if (
+                    $actor->tieneRol(Usuario::ROL_MEDICO)
+                    && !$actor->can('viewExpediente', $paciente)
+                ) {
+                    $motivo = trim((string) ($datos['motivo_acceso'] ?? ''));
+
+                    if (mb_strlen($motivo) < AccesoExcepcional::MOTIVO_MINIMO) {
+                        throw ValidationException::withMessages([
+                            'motivo_acceso' => 'Para un paciente que no atiende, justifique el acceso a su expediente (mínimo '
+                                . AccesoExcepcional::MOTIVO_MINIMO . ' caracteres).',
+                        ]);
+                    }
+
+                    $acceso = $this->accesoExcepcional->solicitar($actor, $paciente, $motivo);
+                    $vinculos['id_acceso_excepcional'] = $acceso->getKey();
+                    $auditoria['acceso_excepcional'] = $acceso->getKey();
+                }
+            }
+
+            $datosIngreso = Arr::only($datos, [
+                'id_doctor',
+                'id_camilla',
+                'prioridad',
+                'motivo_ingreso',
+                'id_diagnostico',
+                'observaciones',
+            ]) + [
+                'id_paciente' => $paciente->getKey(),
+                'tipo_ingreso' => Ingreso::TIPO_EMERGENCIA,
+            ];
+
+            return $this->abrirIngreso(
+                $datosIngreso,
+                $vinculos,
+                'Ingreso de emergencia registrado.',
+                $auditoria
+            );
+        });
+    }
+
+    /**
+     * Da el alta: cierra la estadía, genera la orden de cobro y deja el
+     * ingreso como finalizado.
+     */
+    public function darAlta(Ingreso $ingreso, array $datos, ?Usuario $actor): Ingreso
+    {
+        $datos = Ingreso::rulesAlta($datos);
+
+        return DB::transaction(function () use ($ingreso, $datos, $actor) {
+            $ingreso = $this->bloquearActivo($ingreso, 'dar de alta');
+            $ahora = now();
+
+            IngresoCamilla::query()
+                ->abiertas()
+                ->where('id_ingreso', $ingreso->getKey())
+                ->lockForUpdate()
+                ->get()
+                ->each(fn (IngresoCamilla $tramo) => $tramo->cerrar($ahora));
+
+            $orden = Orden::insertarDeAlta($ingreso);
+
+            $ingreso->update([
+                'estado' => Ingreso::ESTADO_ALTA,
+                'fecha_alta' => $ahora,
+                'tipo_alta' => $datos['tipo_alta'],
+                'resumen_alta' => $datos['resumen_alta'],
+                'indicaciones_alta' => $datos['indicaciones_alta'] ?? null,
+                'id_usuario_alta' => $actor?->getKey(),
+                'id_orden' => $orden?->getKey(),
             ]);
+
+            $this->acceso->cerrarPorAltaEmergencia($ingreso, $actor);
 
             AuditoriaExpediente::registrar(
                 $ingreso->id_paciente,
-                AuditoriaExpediente::CREACION,
+                AuditoriaExpediente::MODIFICACION,
                 'ingreso',
                 $ingreso->getKey(),
                 null,
                 [
+                    'accion' => 'alta',
                     'numero' => $ingreso->numero_ingreso,
-                    'tipo' => $ingreso->tipo_ingreso,
-                    'prioridad' => $ingreso->prioridad,
-                    'camilla' => $ingreso->estanciaActual?->camilla?->codigo,
+                    'tipo_alta' => $datos['tipo_alta'],
+                    'orden' => $orden?->numero_orden,
                 ],
                 $ingreso->id_doctor
             );
 
-            return $ingreso;
+            return Ingreso::buscarIngresoXId($ingreso->getKey());
         });
     }
 
@@ -293,6 +405,63 @@ class IngresoService
 
             return true;
         });
+    }
+
+    /**
+     * Crea la relación asistencial del médico responsable, abre el ingreso
+     * con su primera camilla y lo deja auditado. Debe llamarse dentro de una
+     * transacción.
+     *
+     * @param  array<string, mixed>  $vinculos   Acceso excepcional, si lo hubo
+     * @param  array<string, mixed>  $auditoria  Datos extra para la auditoría
+     */
+    private function abrirIngreso(
+        array $datos,
+        array $vinculos,
+        string $motivoRelacion,
+        array $auditoria
+    ): Ingreso {
+        $relacion = $this->acceso->activarPorIngreso(
+            (int) ($datos['id_paciente'] ?? 0),
+            (int) ($datos['id_doctor'] ?? 0),
+            !empty($datos['id_cita']) ? (int) $datos['id_cita'] : null,
+            $motivoRelacion
+        );
+
+        $ingreso = Ingreso::insertar($datos, $vinculos + [
+            'id_relacion_asistencial' => $relacion->getKey(),
+        ]);
+
+        AuditoriaExpediente::registrar(
+            $ingreso->id_paciente,
+            AuditoriaExpediente::CREACION,
+            'ingreso',
+            $ingreso->getKey(),
+            null,
+            [
+                'numero' => $ingreso->numero_ingreso,
+                'tipo' => $ingreso->tipo_ingreso,
+                'prioridad' => $ingreso->prioridad,
+                'camilla' => $ingreso->estanciaActual?->camilla?->codigo,
+            ] + $auditoria,
+            $ingreso->id_doctor
+        );
+
+        return $ingreso;
+    }
+
+    /**
+     * Las emergencias se ubican en camillas de una sala de emergencias.
+     */
+    private function exigirCamillaDeEmergencia(int $idCamilla): void
+    {
+        $camilla = Camilla::with('sala.tipoSala')->find($idCamilla);
+
+        if ($camilla && !$camilla->sala?->tipoSala?->es_emergencia) {
+            throw ValidationException::withMessages([
+                'id_camilla' => 'Las emergencias se ubican en una camilla de una sala de emergencias.',
+            ]);
+        }
     }
 
     /**
