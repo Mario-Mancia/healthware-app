@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+use App\Events\AltaHospitalariaRegistrada;
+use App\Events\IngresoCancelado;
+use App\Events\IngresoRegistrado;
+use App\Events\IngresoTrasladado;
 use App\Models\AccesoExcepcional;
 use App\Models\AuditoriaExpediente;
 use App\Models\Camilla;
@@ -13,6 +17,7 @@ use App\Models\Orden;
 use App\Models\Paciente;
 use App\Models\Usuario;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -35,6 +40,8 @@ use Illuminate\Validation\ValidationException;
  *    en una emergencia, cierra la relación asistencial que el ingreso creó.
  *  - Todo se hace en transacción y con el ingreso bloqueado, y deja rastro
  *    en la auditoría del expediente (sin copiar contenido clínico).
+ *  - Al confirmarse cada operación se despacha su evento (ingreso registrado,
+ *    traslado, cancelación, alta): de ahí salen las notificaciones.
  */
 class IngresoService
 {
@@ -174,6 +181,11 @@ class IngresoService
                 $ingreso->id_doctor
             );
 
+            event(new AltaHospitalariaRegistrada(
+                (int) $ingreso->getKey(),
+                $actor?->getKey() !== null ? (int) $actor->getKey() : null
+            ));
+
             return Ingreso::buscarIngresoXId($ingreso->getKey());
         });
     }
@@ -228,6 +240,13 @@ class IngresoService
                 $ingreso->id_doctor
             );
 
+            event(new IngresoTrasladado(
+                (int) $ingreso->getKey(),
+                Auth::id() !== null ? (int) Auth::id() : null,
+                (string) $tramo->camilla?->codigo,
+                (string) $destino->codigo
+            ));
+
             return Ingreso::buscarIngresoXId($ingreso->getKey());
         });
     }
@@ -280,6 +299,11 @@ class IngresoService
                 ],
                 $ingreso->id_doctor
             );
+
+            event(new IngresoCancelado(
+                (int) $ingreso->getKey(),
+                Auth::id() !== null ? (int) Auth::id() : null
+            ));
 
             return Ingreso::buscarIngresoXId($ingreso->getKey());
         });
@@ -446,6 +470,11 @@ class IngresoService
             ] + $auditoria,
             $ingreso->id_doctor
         );
+
+        event(new IngresoRegistrado(
+            (int) $ingreso->getKey(),
+            Auth::id() !== null ? (int) Auth::id() : null
+        ));
 
         return $ingreso;
     }

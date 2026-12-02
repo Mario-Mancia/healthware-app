@@ -37,6 +37,9 @@ class Ingreso extends Model
 
     public const PRIORIDADES = ['normal', 'prioritaria', 'urgente'];
 
+    /** Días de estancia desde los cuales un ingreso activo se considera prolongado. */
+    public const DIAS_ESTANCIA_PROLONGADA = 7;
+
     public const ESTADO_ACTIVO = 'activo';
     public const ESTADO_ALTA = 'alta';
     public const ESTADO_CANCELADO = 'cancelado';
@@ -422,6 +425,70 @@ class Ingreso extends Model
             ->where('id_paciente', $idPaciente)
             ->where('estado', self::ESTADO_ACTIVO)
             ->first();
+    }
+
+    // Vistas del dashboard (la base de datos hace el trabajo; sin datos de pacientes)
+
+    /**
+     * Indicadores generales de hospitalización (vista_resumen_hospitalario).
+     */
+    public static function resumenHospitalario(): ?object
+    {
+        $resumen = DB::table('vista_resumen_hospitalario')->first();
+
+        return $resumen ? (object) array_map('intval', (array) $resumen) : null;
+    }
+
+    /**
+     * Ingresos activos con su ubicación y días de estancia (vista_ingresos_activos).
+     * Con $idDoctor, solo los de ese médico.
+     */
+    public static function activosParaDashboard(?int $idDoctor = null): \Illuminate\Support\Collection
+    {
+        return DB::table('vista_ingresos_activos')
+            ->when($idDoctor, fn ($consulta) => $consulta->where('id_doctor', $idDoctor))
+            ->orderByDesc('dias_estancia')
+            ->get();
+    }
+
+    /**
+     * Ingresos activos con DIAS_ESTANCIA_PROLONGADA días o más.
+     */
+    public static function estanciasProlongadas(?int $idDoctor = null): \Illuminate\Support\Collection
+    {
+        return DB::table('vista_ingresos_activos')
+            ->where('dias_estancia', '>=', self::DIAS_ESTANCIA_PROLONGADA)
+            ->when($idDoctor, fn ($consulta) => $consulta->where('id_doctor', $idDoctor))
+            ->orderByDesc('dias_estancia')
+            ->get();
+    }
+
+    /**
+     * Ingresos, emergencias, altas y estancia promedio de los últimos meses,
+     * del más antiguo al más reciente (vista_ingresos_por_mes).
+     */
+    public static function porMes(int $meses = 12): \Illuminate\Support\Collection
+    {
+        return DB::table('vista_ingresos_por_mes')
+            ->orderByDesc('periodo')
+            ->limit($meses)
+            ->get()
+            ->reverse()
+            ->values();
+    }
+
+    /**
+     * Órdenes, facturado y cobrado de las altas de los últimos meses, del más
+     * antiguo al más reciente (vista_cobro_hospitalario).
+     */
+    public static function cobroPorMes(int $meses = 12): \Illuminate\Support\Collection
+    {
+        return DB::table('vista_cobro_hospitalario')
+            ->orderByDesc('periodo')
+            ->limit($meses)
+            ->get()
+            ->reverse()
+            ->values();
     }
 
     // Operaciones

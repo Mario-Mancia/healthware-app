@@ -47,3 +47,9 @@ Schedule::command('anuncios:recordatorios')
 Schedule::command('referencias:resumen-recepcion')
     ->dailyAt('07:30')
     ->withoutOverlapping();
+
+// Ingresos activos con 7 días o más: un aviso al médico responsable y otro a los
+// administradores.
+Schedule::command('ingresos:estancias-prolongadas')
+    ->dailyAt('07:45')
+    ->withoutOverlapping();

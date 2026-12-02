@@ -162,4 +162,14 @@ class Sala extends Model
 
         return (bool) $sala->delete();
     }
+
+    /**
+     * Ocupación de camillas por sala (vista_ocupacion_por_sala), para el dashboard.
+     */
+    public static function ocupacion(): \Illuminate\Support\Collection
+    {
+        return \Illuminate\Support\Facades\DB::table('vista_ocupacion_por_sala')
+            ->orderBy('sala')
+            ->get();
+    }
 }
