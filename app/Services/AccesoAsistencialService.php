@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\RelacionAsistencialCambiada;
 use App\Models\AuditoriaExpediente;
 use App\Models\Cita;
+use App\Models\Ingreso;
 use App\Models\RegistroMedico;
 use App\Models\RelacionAsistencial;
 use App\Models\Usuario;
@@ -201,6 +202,74 @@ class AccesoAsistencialService
             $motivo,
             $actor,
             [RelacionAsistencial::ESTADO_SUSPENDIDA]
+        );
+    }
+
+    /**
+     * Crea o reutiliza la relación que origina un ingreso hospitalario: el
+     * médico responsable atiende al paciente mientras esté ingresado.
+     */
+    public function activarPorIngreso(
+        int $idPaciente,
+        int $idDoctor,
+        ?int $idCita,
+        string $motivo
+    ): RelacionAsistencial {
+        $tipo = $this->hayPrincipalActivo($idPaciente, $idDoctor)
+            ? RelacionAsistencial::TIPO_SEGUIMIENTO
+            : RelacionAsistencial::TIPO_PRINCIPAL;
+
+        return $this->activar($idPaciente, $idDoctor, $tipo, $idCita, null, $motivo);
+    }
+
+    /**
+     * Si un ingreso se cancela y la relación que originó no tiene otro
+     * motivo para existir (otra cita, registros médicos u otro ingreso del
+     * mismo médico con el paciente), se revoca para que no quede acceso sin
+     * atención.
+     */
+    public function revocarPorIngresoCancelado(Ingreso $ingreso): void
+    {
+        if (!$ingreso->id_relacion_asistencial) {
+            return;
+        }
+
+        $relacion = RelacionAsistencial::query()
+            ->activas()
+            ->whereKey($ingreso->id_relacion_asistencial)
+            ->first();
+
+        if (!$relacion) {
+            return;
+        }
+
+        $otraCita = Cita::query()
+            ->where('id_paciente', $relacion->id_paciente)
+            ->where('id_doctor', $relacion->id_doctor)
+            ->whereNotIn('estado', ['cancelada', 'no_asistio'])
+            ->exists();
+
+        $conAtencion = RegistroMedico::query()
+            ->where('id_paciente', $relacion->id_paciente)
+            ->where('id_doctor', $relacion->id_doctor)
+            ->exists();
+
+        $otroIngreso = Ingreso::query()
+            ->where('id_paciente', $relacion->id_paciente)
+            ->where('id_doctor', $relacion->id_doctor)
+            ->where('id', '<>', $ingreso->getKey())
+            ->where('estado', '<>', Ingreso::ESTADO_CANCELADO)
+            ->exists();
+
+        if ($otraCita || $conAtencion || $otroIngreso) {
+            return;
+        }
+
+        $this->cambiarEstado(
+            $relacion,
+            RelacionAsistencial::ESTADO_REVOCADA,
+            'El ingreso se canceló antes de que el médico atendiera al paciente.',
+            null
         );
     }
 

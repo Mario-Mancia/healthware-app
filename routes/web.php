@@ -35,6 +35,12 @@ use App\Http\Controllers\AuditoriaExpedienteController;
 use App\Http\Controllers\ReferenciaMedicaController;
 use App\Http\Controllers\RelacionAsistencialController;
 use App\Http\Controllers\TareaPersonalController;
+use App\Http\Controllers\TipoSalaController;
+use App\Http\Controllers\SalaController;
+use App\Http\Controllers\CamillaController;
+use App\Http\Controllers\IngresoController;
+use App\Http\Controllers\IngresoMedicamentoController;
+use App\Http\Controllers\IngresoServicioController;
 use Illuminate\Support\Facades\Route;
 
 // RUTAS DE AUTENTICACIÓN
@@ -407,6 +413,57 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
             Route::delete('tareas/papelera', [TareaPersonalController::class, 'vaciarPapelera'])->name('tareas.papelera.vaciar');
             Route::put('tareas/papelera/{id}/restaurar', [TareaPersonalController::class, 'restaurarTarea'])->whereNumber('id')->name('tareas.restaurar');
             Route::delete('tareas/papelera/{id}', [TareaPersonalController::class, 'purgarTarea'])->whereNumber('id')->name('tareas.purgar');
+
+        });
+
+        // Hospitalización (consulta e ingresos): administrador, médico y recepcionista.
+        // Recepción y administración ven los ingresos sin su contenido clínico.
+        Route::middleware('rol:Administrador,Médico,Recepcionista')->group(function () {
+
+            Route::get('tipos-sala', [TipoSalaController::class, 'index'])->name('tipos_sala');
+            Route::get('tipos-sala/{id}/buscar', [TipoSalaController::class, 'buscarTipoSalaXId'])->whereNumber('id')->name('tipos_sala.buscar');
+
+            Route::get('salas', [SalaController::class, 'index'])->name('salas');
+            Route::get('salas/{id}/buscar', [SalaController::class, 'buscarSalaXId'])->whereNumber('id')->name('salas.buscar');
+
+            Route::get('camillas', [CamillaController::class, 'index'])->name('camillas');
+            Route::get('camillas/disponibles', [CamillaController::class, 'disponibles'])->name('camillas.disponibles');
+            Route::get('camillas/{id}/buscar', [CamillaController::class, 'buscarCamillaXId'])->whereNumber('id')->name('camillas.buscar');
+
+            Route::get('ingresos', [IngresoController::class, 'index'])->name('ingresos');
+            Route::get('ingresos/{ingreso}', [IngresoController::class, 'detalle'])->whereNumber('ingreso')->name('ingresos.detalle');
+            Route::get('ingresos/{id}/buscar', [IngresoController::class, 'buscarIngresoXId'])->whereNumber('id')->name('ingresos.buscar');
+            Route::post('ingresos', [IngresoController::class, 'insertarIngreso'])->name('ingresos.insertar');
+            Route::put('ingresos/{ingreso}/trasladar', [IngresoController::class, 'trasladarIngreso'])->whereNumber('ingreso')->name('ingresos.trasladar');
+            Route::put('ingresos/{ingreso}/cancelar', [IngresoController::class, 'cancelarIngreso'])->whereNumber('ingreso')->name('ingresos.cancelar');
+
+        });
+
+        // Catálogos de hospitalización: solo administrador
+        Route::middleware('rol:Administrador')->group(function () {
+
+            Route::post('tipos-sala', [TipoSalaController::class, 'insertarTipoSala'])->name('tipos_sala.insertar');
+            Route::put('tipos-sala/{tipoSala}', [TipoSalaController::class, 'actualizarTipoSala'])->whereNumber('tipoSala')->name('tipos_sala.actualizar');
+            Route::delete('tipos-sala/{tipoSala}', [TipoSalaController::class, 'eliminarTipoSala'])->whereNumber('tipoSala')->name('tipos_sala.eliminar');
+
+            Route::post('salas', [SalaController::class, 'insertarSala'])->name('salas.insertar');
+            Route::put('salas/{sala}', [SalaController::class, 'actualizarSala'])->whereNumber('sala')->name('salas.actualizar');
+            Route::delete('salas/{sala}', [SalaController::class, 'eliminarSala'])->whereNumber('sala')->name('salas.eliminar');
+
+            Route::post('camillas', [CamillaController::class, 'insertarCamilla'])->name('camillas.insertar');
+            Route::put('camillas/{camilla}', [CamillaController::class, 'actualizarCamilla'])->whereNumber('camilla')->name('camillas.actualizar');
+            Route::delete('camillas/{camilla}', [CamillaController::class, 'eliminarCamilla'])->whereNumber('camilla')->name('camillas.eliminar');
+
+        });
+
+        // Cargos clínicos del ingreso: solo médico (con relación asistencial activa)
+        Route::middleware('rol:Médico')->group(function () {
+
+            Route::post('ingreso-medicamentos', [IngresoMedicamentoController::class, 'insertarIngresoMedicamento'])->name('ingreso_medicamentos.insertar');
+            Route::delete('ingreso-medicamentos/{ingresoMedicamento}', [IngresoMedicamentoController::class, 'eliminarIngresoMedicamento'])->whereNumber('ingresoMedicamento')->name('ingreso_medicamentos.eliminar');
+
+            Route::post('ingreso-servicios', [IngresoServicioController::class, 'insertarIngresoServicio'])->name('ingreso_servicios.insertar');
+            Route::delete('ingreso-servicios/{ingresoServicio}', [IngresoServicioController::class, 'eliminarIngresoServicio'])->whereNumber('ingresoServicio')->name('ingreso_servicios.eliminar');
 
         });
 
