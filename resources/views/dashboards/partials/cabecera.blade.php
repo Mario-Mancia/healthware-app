@@ -1,7 +1,7 @@
 {{--
-    Cabecera común de los dashboards: encabezado estándar, filtros que se aplican en el
-    navegador (sin consultar al servidor), botón de PDF y el bloque que solo aparece al
-    guardar en PDF. La lógica está en public/js/hw/hw-dashboard.js.
+    Cabecera común de los dashboards: encabezado estándar, menú Exportar (PDF ejecutivo y PDF para
+    impresión), filtros que se aplican en el navegador (sin consultar al servidor) y los bloques que
+    solo aparecen al guardar en PDF. La lógica está en public/js/hw/hw-dashboard.js e hw-impresion.js.
 
     Variables: $titulo, $subtitulo, $icono, $rolEtiqueta
 --}}
@@ -9,7 +9,7 @@
     $nombreCompleto = trim((auth()->user()?->nombres ?? '') . ' ' . (auth()->user()?->apellidos ?? '')) ?: 'Usuario';
 @endphp
 
-{{-- Encabezado que solo se imprime en el PDF --}}
+{{-- Encabezado que solo se imprime en el PDF ejecutivo --}}
 <div class="hw-dash-print-header">
     <h1>HealthWare · {{ $titulo }}</h1>
     <p>{{ $rolEtiqueta }} · {{ $nombreCompleto }}</p>
@@ -29,10 +29,20 @@
     </div>
 
     <div class="hw-document-actions">
-        <button type="button" class="btn btn-outline-primary" data-dash-pdf>
-            <span class="material-symbols-outlined">picture_as_pdf</span>
-            Guardar PDF
-        </button>
+        @include('components.exportar_menu', ['opciones' => [
+            [
+                'icono' => 'picture_as_pdf',
+                'etiqueta' => 'PDF ejecutivo',
+                'nota' => 'A color y con gráficos, para uso interno.',
+                'exportar' => 'ejecutivo',
+            ],
+            [
+                'icono' => 'print',
+                'etiqueta' => 'PDF para impresión',
+                'nota' => 'Tablas en blanco y negro, con logo y firmas.',
+                'exportar' => 'impresion',
+            ],
+        ]])
     </div>
 </header>
 
@@ -70,4 +80,16 @@
     <span class="material-symbols-outlined" aria-hidden="true">error</span>
     <span data-dash-error-texto></span>
     <button type="button" class="btn btn-outline-danger btn-sm" data-dash-reintentar>Reintentar</button>
+</div>
+
+{{-- Documento del PDF para impresión: solo se muestra al imprimir en ese formato --}}
+<div class="hw-impresion-doc" aria-hidden="true">
+    @include('impresion.partials.encabezado', [
+        'titulo' => $titulo,
+        'subtitulo' => $rolEtiqueta . ' · ' . $nombreCompleto,
+    ])
+    <p class="imp-meta" data-imp-periodo></p>
+    <div data-imp-cuerpo></div>
+    @include('impresion.partials.firmas')
+    @include('impresion.partials.pie')
 </div>

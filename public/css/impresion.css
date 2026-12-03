@@ -1,0 +1,268 @@
+/*
+ * HealthWare · Formato «PDF para impresión»
+ * Archivo: public/css/impresion.css
+ *
+ * Documento en blanco y negro (solo el logo lleva color), con tablas simples, encabezado con
+ * logo y espacios de firma. Se usa en el tablero (hw-dashboard.js agrega .hw-modo-doc) y en los
+ * documentos imprimibles (facturas, órdenes, recetas...). En pantalla no se ve nunca.
+ */
+
+.hw-impresion-doc {
+    display: none;
+}
+
+@media print {
+    /* Hoja propia del documento de impresión (la regla @page general es la del tablero). */
+    html:has(.hw-modo-doc),
+    html:has(.hw-doc-impresion) {
+        page: impresion;
+    }
+
+    @page impresion {
+        size: A4 portrait;
+        margin: 14mm 12mm 18mm;
+
+        @bottom-right {
+            content: "Pág. " counter(page) " de " counter(pages);
+            font: 8pt Arial, Helvetica, sans-serif;
+            color: #000;
+        }
+    }
+
+    /* El tablero en modo documento: se oculta todo salvo el documento. */
+    .hw-dashboard.hw-modo-doc {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        gap: 0;
+        background: #fff;
+    }
+
+    .hw-dashboard.hw-modo-doc > *:not(.hw-impresion-doc) {
+        display: none !important;
+    }
+
+    .hw-dashboard.hw-modo-doc > .hw-impresion-doc,
+    .hw-doc-impresion .hw-impresion-doc {
+        display: block;
+    }
+
+    .hw-impresion-doc,
+    .hw-impresion-doc * {
+        color: #000 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    .hw-impresion-doc {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.5pt;
+        line-height: 1.35;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* El logo conserva su color. */
+    .hw-impresion-doc .imp-logo-marca path:first-child {
+        fill: #6750a4 !important;
+    }
+
+    .hw-impresion-doc .imp-logo-marca path:last-child {
+        fill: #fff !important;
+    }
+
+    /* ---- Encabezado ---- */
+    .imp-encabezado {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16pt;
+        padding-bottom: 8pt;
+        border-bottom: 1.5pt solid #000;
+    }
+
+    .imp-marca {
+        display: flex;
+        align-items: flex-start;
+        gap: 10pt;
+    }
+
+    .imp-logo {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2pt;
+    }
+
+    .imp-logo-marca {
+        width: 34pt;
+        height: 34pt;
+    }
+
+    .imp-logo-nombre {
+        font-size: 8pt;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .imp-clinica {
+        display: flex;
+        flex-direction: column;
+        font-size: 8pt;
+        line-height: 1.35;
+    }
+
+    .imp-clinica strong {
+        font-size: 9.5pt;
+    }
+
+    .imp-titulo {
+        text-align: right;
+    }
+
+    .imp-titulo h1 {
+        margin: 0;
+        font-size: 14pt;
+        font-weight: 700;
+    }
+
+    .imp-titulo p {
+        margin: 2pt 0 0;
+        font-size: 8.5pt;
+    }
+
+    .imp-codigo {
+        font-weight: 700;
+        font-size: 10pt !important;
+    }
+
+    .imp-meta {
+        margin: 6pt 0 0;
+        font-size: 8.5pt;
+    }
+
+    /* ---- Cuerpo ---- */
+    .imp-seccion {
+        margin-top: 12pt;
+    }
+
+    .imp-seccion > h2 {
+        margin: 0 0 4pt;
+        padding-bottom: 2pt;
+        border-bottom: 0.75pt solid #000;
+        font-size: 10.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        break-after: avoid;
+    }
+
+    .imp-bloque {
+        margin-top: 8pt;
+        break-inside: avoid;
+    }
+
+    .imp-bloque > h3 {
+        margin: 0 0 1pt;
+        font-size: 9.5pt;
+        font-weight: 700;
+        break-after: avoid;
+    }
+
+    .imp-bloque > p {
+        margin: 0 0 3pt;
+        font-size: 8pt;
+    }
+
+    .imp-nota {
+        margin: 3pt 0 0;
+        font-size: 8pt;
+        font-style: italic;
+    }
+
+    .imp-vacio {
+        margin: 2pt 0;
+        font-size: 8.5pt;
+        font-style: italic;
+    }
+
+    .imp-tabla {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8.5pt;
+    }
+
+    .imp-tabla th,
+    .imp-tabla td {
+        padding: 2.5pt 5pt;
+        border: 0.5pt solid #000;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .imp-tabla thead th {
+        font-weight: 700;
+        border-bottom: 1pt solid #000;
+    }
+
+    .imp-tabla thead {
+        display: table-header-group;
+    }
+
+    .imp-tabla tr {
+        break-inside: avoid;
+    }
+
+    .imp-tabla .num {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .imp-tabla tfoot td,
+    .imp-tabla tr.imp-total td {
+        font-weight: 700;
+        border-top: 1pt solid #000;
+    }
+
+    /* ---- Firmas ---- */
+    .imp-firmas {
+        display: flex;
+        justify-content: space-between;
+        gap: 40pt;
+        margin-top: 46pt;
+        break-inside: avoid;
+    }
+
+    .imp-firma {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        font-size: 8.5pt;
+    }
+
+    .imp-firma-linea {
+        width: 100%;
+        height: 0;
+        margin-bottom: 4pt;
+        border-top: 0.75pt solid #000;
+    }
+
+    .imp-firma span {
+        min-height: 10pt;
+    }
+
+    /* ---- Pie ---- */
+    .imp-pie {
+        display: flex;
+        justify-content: space-between;
+        gap: 12pt;
+        margin-top: 18pt;
+        padding-top: 4pt;
+        border-top: 0.5pt solid #000;
+        font-size: 7.5pt;
+    }
+}

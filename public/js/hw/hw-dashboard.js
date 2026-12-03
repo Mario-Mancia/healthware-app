@@ -4,15 +4,20 @@
  *
  * Carga una sola vez los datos del servidor (los últimos 12 meses, ya agrupados por día
  * por las vistas de MySQL) y filtra por período en el navegador, sin volver al servidor.
- * También rellena las tarjetas KPI y genera el PDF (impresión del tablero completo con
- * fecha y hora de generación y los filtros aplicados).
+ * También rellena las tarjetas KPI y genera los dos formatos de PDF del tablero, ambos con
+ * fecha y hora de generación y los filtros aplicados:
+ *   - PDF ejecutivo: el tablero completo a color, con sus gráficos (uso interno).
+ *   - PDF para impresión: el mismo contenido en tablas simples, en blanco y negro, con
+ *     encabezado con logo y espacios de firma (hw-impresion.js arma las tablas).
  *
  * Contrato del HTML (resources/views/dashboards/*.blade.php):
  *   [data-dashboard][data-url-datos]            raíz del tablero
  *   [data-dash-periodo]                         <select> de período
  *   [data-dash-rango] [data-dash-desde] [data-dash-hasta]   rango personalizado
- *   [data-dash-actualizar] [data-dash-pdf] [data-dash-estado] [data-dash-error] [data-dash-periodo-texto]
- *   [data-print-periodo] [data-print-generado]  encabezado que solo se ve en el PDF
+ *   [data-dash-actualizar] [data-dash-estado] [data-dash-error] [data-dash-periodo-texto]
+ *   [data-exportar="ejecutivo"|"impresion"]     opciones del menú Exportar
+ *   [data-print-periodo] [data-print-generado]  encabezado que solo se ve en el PDF ejecutivo
+ *   [data-imp-cuerpo] [data-imp-periodo] [data-imp-generado]   documento del PDF para impresión
  *   [data-kpi="clave"] con [data-kpi-valor] [data-kpi-delta] [data-kpi-detalle]
  *   [data-grafico="clave"]                      contenedor de un gráfico (HWGraficos)
  *
@@ -329,12 +334,16 @@
         var entradaDesde = raiz.querySelector('[data-dash-desde]');
         var entradaHasta = raiz.querySelector('[data-dash-hasta]');
         var botonActualizar = raiz.querySelector('[data-dash-actualizar]');
-        var botonPdf = raiz.querySelector('[data-dash-pdf]');
+        var botonEjecutivo = raiz.querySelector('[data-exportar="ejecutivo"]');
+        var botonImpresion = raiz.querySelector('[data-exportar="impresion"]');
         var estado = raiz.querySelector('[data-dash-estado]');
         var cajaError = raiz.querySelector('[data-dash-error]');
         var textoPeriodo = raiz.querySelector('[data-dash-periodo-texto]');
         var impPeriodo = raiz.querySelector('[data-print-periodo]');
         var impGenerado = raiz.querySelector('[data-print-generado]');
+        var docPeriodo = raiz.querySelector('[data-imp-periodo]');
+        var docGenerado = raiz.querySelector('[data-imp-generado]');
+        var docCuerpo = raiz.querySelector('[data-imp-cuerpo]');
 
         var datos = null;
         var contexto = null;
@@ -402,9 +411,9 @@
                 }
             }
 
-            if (impPeriodo) {
-                impPeriodo.textContent = p.periodo.etiqueta + (p.comparacion ? ' · Comparado con ' + p.comparacion.etiqueta : '');
-            }
+            var textoImpresion = p.periodo.etiqueta + (p.comparacion ? ' · Comparado con ' + p.comparacion.etiqueta : '');
+            if (impPeriodo) { impPeriodo.textContent = textoImpresion; }
+            if (docPeriodo) { docPeriodo.textContent = 'Período: ' + textoImpresion; }
 
             config.renderizar(contexto);
         }
@@ -445,38 +454,72 @@
             });
         }
 
-        // ---- PDF: se imprime el tablero completo en una hoja A4 con ancho fijo.
+        // ---- PDF. Dos formatos sobre el mismo diálogo de impresión del navegador:
+        //      ejecutivo (tablero a color en una hoja A4 de ancho fijo) e impresión (tablas en B/N).
+
+        function dos(n) { return (n < 10 ? '0' : '') + n; }
+
+        function marcaDeTiempo() {
+            var f = new Date();
+            return {
+                fecha: f.getFullYear() + '-' + dos(f.getMonth() + 1) + '-' + dos(f.getDate()),
+                hora: dos(f.getHours()) + dos(f.getMinutes()),
+                texto: 'Generado el ' + dos(f.getDate()) + '/' + dos(f.getMonth() + 1) + '/' + f.getFullYear() +
+                    ' a las ' + dos(f.getHours()) + ':' + dos(f.getMinutes()) + ':' + dos(f.getSeconds())
+            };
+        }
 
         function prepararPdf() {
-            if (!datos || raiz.classList.contains('hw-modo-pdf')) { return; }
+            // Ctrl+P sobre el tablero: formato ejecutivo, salvo que ya se haya pedido el de impresión.
+            if (!datos || raiz.classList.contains('hw-modo-pdf') || raiz.classList.contains('hw-modo-doc')) { return; }
 
-            var f = new Date();
-            var dos = function (n) { return (n < 10 ? '0' : '') + n; };
-            var fecha = f.getFullYear() + '-' + dos(f.getMonth() + 1) + '-' + dos(f.getDate());
-            if (impGenerado) {
-                impGenerado.textContent = 'Generado el ' + dos(f.getDate()) + '/' + dos(f.getMonth() + 1) + '/' + f.getFullYear() +
-                    ' a las ' + dos(f.getHours()) + ':' + dos(f.getMinutes()) + ':' + dos(f.getSeconds());
-            }
+            var t = marcaDeTiempo();
+            if (impGenerado) { impGenerado.textContent = t.texto; }
 
             raiz.classList.add('hw-modo-pdf');
-            document.title = 'HealthWare_' + (config.nombrePdf || 'Panel') + '_' + fecha + '_' + dos(f.getHours()) + dos(f.getMinutes());
+            document.title = 'HealthWare_' + (config.nombrePdf || 'Panel') + '_' + t.fecha + '_' + t.hora;
             dibujar();
         }
 
+        function prepararDocumento() {
+            if (!datos || raiz.classList.contains('hw-modo-doc')) { return; }
+
+            var t = marcaDeTiempo();
+            if (docGenerado) { docGenerado.textContent = t.texto; }
+
+            // Se leen los gráficos tal como están dibujados (período y filtros actuales).
+            if (global.HWImpresion && docCuerpo) { global.HWImpresion.llenar(docCuerpo, raiz); }
+
+            raiz.classList.add('hw-modo-doc');
+            document.title = 'HealthWare_Impresion_' + (config.nombrePdf || 'Panel') + '_' + t.fecha + '_' + t.hora;
+        }
+
         function restaurarPdf() {
-            if (!raiz.classList.contains('hw-modo-pdf')) { return; }
-            raiz.classList.remove('hw-modo-pdf');
+            var eraEjecutivo = raiz.classList.contains('hw-modo-pdf');
+            var eraDocumento = raiz.classList.contains('hw-modo-doc');
+            if (!eraEjecutivo && !eraDocumento) { return; }
+
+            raiz.classList.remove('hw-modo-pdf', 'hw-modo-doc');
             document.title = tituloOriginal;
-            dibujar();
+            if (docCuerpo) { docCuerpo.textContent = ''; }
+            if (eraEjecutivo) { dibujar(); }
         }
 
         global.addEventListener('beforeprint', prepararPdf);
         global.addEventListener('afterprint', restaurarPdf);
 
-        if (botonPdf) {
-            botonPdf.addEventListener('click', function () {
+        if (botonEjecutivo) {
+            botonEjecutivo.addEventListener('click', function () {
                 if (!datos) { return; }
                 prepararPdf();
+                global.setTimeout(function () { global.print(); }, 120);
+            });
+        }
+
+        if (botonImpresion) {
+            botonImpresion.addEventListener('click', function () {
+                if (!datos) { return; }
+                prepararDocumento();
                 global.setTimeout(function () { global.print(); }, 120);
             });
         }

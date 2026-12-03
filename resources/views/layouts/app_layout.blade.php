@@ -34,6 +34,8 @@
 
     {{-- Componentes de vista: se cargan al final para prevalecer sobre las librerías --}}
     <link rel="stylesheet" href="{{ asset('css/hw-components.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/exportar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/impresion.css') }}">
 </head>
 
 <body class="app-body">
@@ -429,6 +431,9 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="{{ asset('bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/toast.js') }}"></script>
+
+{{-- Botón «Exportar CSV» de los listados (solo en las pantallas exportables) --}}
+@include('layouts.partials.exportar')
 
 @stack('scripts')
 

@@ -9,6 +9,7 @@
  *   HWGraficos.barrasH(el,  { items:[{etiqueta, valor, color?, texto?, detalle?}], formato?, titulo?, maximo? })
  *   HWGraficos.rosca(el,    { items:[{etiqueta, valor, color?}], formato?, centro?:{valor, texto}, titulo? })
  *   HWGraficos.vacio(el, mensaje)
+ *   HWGraficos.datos(el)         // datos del gráfico como tabla (formato «PDF para impresión»)
  *   HWGraficos.redibujar(raiz)   // fuerza el redibujado (por ejemplo al pasar a modo PDF)
  *
  * Los colores salen de las variables CSS --hw-c1 ... --hw-c8 (dashboard.css), por eso
@@ -566,6 +567,83 @@
         });
     }
 
+    // ------------------------------------------------- datos para impresión
+
+    /**
+     * Devuelve los datos del gráfico como tabla simple, para el formato «PDF para impresión»:
+     *   { columnas: ['Período', 'Facturado', ...], filas: [['3 dic', '$10.00', ...]], total: [...]|null }
+     * o null si el contenedor no tiene un gráfico con datos.
+     */
+    function datos(el) {
+        var estado = el && el.__hwg;
+        if (!estado || !estado.opciones) {
+            return null;
+        }
+
+        var o = estado.opciones;
+        var formato = o.formato || formatoPorDefecto;
+        var dibujo = estado.dibujo;
+
+        if (dibujo === dibujarBarras || dibujo === dibujarLineas) {
+            var series = normalizarSeries(o);
+            var etiquetas = o.etiquetasLargas || o.etiquetas || [];
+            var apilado = dibujo === dibujarBarras && !!o.apilado && series.length > 1;
+            var columnas = ['Período'].concat(series.map(function (s) { return s.nombre; }));
+            if (apilado) { columnas.push('Total'); }
+
+            var filas = [];
+            var sumas = series.map(function () { return 0; });
+            etiquetas.forEach(function (etiqueta, i) {
+                var valores = series.map(function (s) { return numero(s.valores[i]); });
+                if (!valores.some(function (v) { return v !== 0; })) { return; }
+                valores.forEach(function (v, k) { sumas[k] += v; });
+                var fila = [etiqueta].concat(valores.map(function (v) { return formato(v); }));
+                if (apilado) { fila.push(formato(valores.reduce(function (a, v) { return a + v; }, 0))); }
+                filas.push(fila);
+            });
+
+            if (!filas.length) { return null; }
+
+            var total = null;
+            if (dibujo === dibujarBarras && filas.length > 1) {
+                total = ['Total'].concat(sumas.map(function (v) { return formato(v); }));
+                if (apilado) { total.push(formato(sumas.reduce(function (a, v) { return a + v; }, 0))); }
+            }
+
+            return { columnas: columnas, filas: filas, total: total };
+        }
+
+        if (dibujo === dibujarBarrasH) {
+            var items = (o.items || []).filter(function (it) { return numero(it.valor) > 0; });
+            if (!items.length) { return null; }
+            var conDetalle = items.some(function (it) { return it.detalle; });
+            return {
+                columnas: conDetalle ? ['Concepto', 'Valor', 'Detalle'] : ['Concepto', 'Valor'],
+                filas: items.map(function (it) {
+                    var fila = [it.etiqueta, it.texto != null ? String(it.texto) : formato(numero(it.valor))];
+                    if (conDetalle) { fila.push(it.detalle || ''); }
+                    return fila;
+                }),
+                total: null
+            };
+        }
+
+        if (dibujo === dibujarRosca) {
+            var partes = (o.items || []).filter(function (it) { return numero(it.valor) > 0; });
+            var suma = partes.reduce(function (a, it) { return a + numero(it.valor); }, 0);
+            if (!partes.length || !(suma > 0)) { return null; }
+            return {
+                columnas: ['Concepto', 'Valor', 'Porción'],
+                filas: partes.map(function (it) {
+                    return [it.etiqueta, formato(numero(it.valor)), Math.round((numero(it.valor) / suma) * 100) + ' %'];
+                }),
+                total: ['Total', formato(suma), '100 %']
+            };
+        }
+
+        return null;
+    }
+
     global.HWGraficos = {
         lineas: lineas,
         barras: barras,
@@ -573,6 +651,7 @@
         rosca: rosca,
         vacio: vacio,
         redibujar: redibujar,
-        compacto: compacto
+        compacto: compacto,
+        datos: datos
     };
 })(window);

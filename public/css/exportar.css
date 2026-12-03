@@ -1,0 +1,50 @@
+/* HealthWare · Botón y menú «Exportar» (listados y dashboards) */
+
+.hw-exportar-boton .material-symbols-outlined,
+.hw-exportar > .btn .material-symbols-outlined {
+    font-size: 1.15rem;
+    vertical-align: -0.2em;
+    margin-right: 0.25rem;
+}
+
+.hw-exportar-menu {
+    min-width: 17rem;
+    padding: 0.35rem;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-md);
+    box-shadow: var(--md-sys-elevation-3);
+}
+
+.hw-exportar-menu .dropdown-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: var(--md-sys-shape-sm);
+    white-space: normal;
+    text-align: left;
+}
+
+.hw-exportar-menu .dropdown-item > .material-symbols-outlined {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    font-size: 1.35rem;
+    color: var(--md-sys-color-primary);
+}
+
+.hw-exportar-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.hw-exportar-texto strong {
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.hw-exportar-texto small {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}

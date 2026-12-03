@@ -12,6 +12,7 @@ use App\Http\Controllers\DiagnosticoController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\EstadoController;
+use App\Http\Controllers\ExportacionController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HorarioDoctorController;
@@ -65,6 +66,9 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
         Route::get('home/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('home/dashboard/datos', [DashboardController::class, 'datos'])->name('dashboard.datos');
+
+        // Exportación de listados a CSV (cada rol exporta solo lo que ya ve; ver ExportacionCsv)
+        Route::get('exportar/{modulo}/csv', [ExportacionController::class, 'csv'])->name('exportar.csv');
 
         // Perfil propio
         Route::get('perfil', [PerfilController::class, 'index'])->name('perfil');
