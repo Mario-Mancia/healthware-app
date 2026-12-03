@@ -5,6 +5,7 @@ use App\Http\Controllers\AnuncioGlobalController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CitaController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CondicionMedicaController;
 use App\Http\Controllers\DetalleRecetaController;
 use App\Http\Controllers\DiagnosticoController;
@@ -62,7 +63,8 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
         // ACCESO GENERAL: TODOS LOS ROLES
         // Home
         Route::get('/', [HomeController::class, 'index'])->name('home');
-        Route::get('home/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
+        Route::get('home/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('home/dashboard/datos', [DashboardController::class, 'datos'])->name('dashboard.datos');
 
         // Perfil propio
         Route::get('perfil', [PerfilController::class, 'index'])->name('perfil');

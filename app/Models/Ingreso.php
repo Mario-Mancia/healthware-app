@@ -463,34 +463,6 @@ class Ingreso extends Model
             ->get();
     }
 
-    /**
-     * Ingresos, emergencias, altas y estancia promedio de los últimos meses,
-     * del más antiguo al más reciente (vista_ingresos_por_mes).
-     */
-    public static function porMes(int $meses = 12): \Illuminate\Support\Collection
-    {
-        return DB::table('vista_ingresos_por_mes')
-            ->orderByDesc('periodo')
-            ->limit($meses)
-            ->get()
-            ->reverse()
-            ->values();
-    }
-
-    /**
-     * Órdenes, facturado y cobrado de las altas de los últimos meses, del más
-     * antiguo al más reciente (vista_cobro_hospitalario).
-     */
-    public static function cobroPorMes(int $meses = 12): \Illuminate\Support\Collection
-    {
-        return DB::table('vista_cobro_hospitalario')
-            ->orderByDesc('periodo')
-            ->limit($meses)
-            ->get()
-            ->reverse()
-            ->values();
-    }
-
     // Operaciones
 
     /**

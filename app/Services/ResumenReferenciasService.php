@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ReferenciaMedica;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Resumen diario para recepción de las referencias pendientes de programar.
@@ -11,6 +12,9 @@ use Illuminate\Support\Carbon;
  * Reemplaza un aviso por cada referencia (solo las urgentes avisan una por
  * una). Si recepción no ha leído el resumen anterior, ese mismo aviso se
  * actualiza en lugar de crear otro. Si no hay pendientes, no envía nada.
+ *
+ * Los conteos salen de la vista vista_referencias_resumen (la base de datos
+ * agrupa; aquí solo se suman los renglones por prioridad).
  */
 class ResumenReferenciasService
 {
@@ -19,12 +23,14 @@ class ResumenReferenciasService
      */
     public function enviar(): array
     {
-        $porPrioridad = ReferenciaMedica::query()
+        $porPrioridad = DB::table('vista_referencias_resumen')
             ->where('estado', ReferenciaMedica::ESTADO_PENDIENTE)
-            ->selectRaw('prioridad, COUNT(*) AS total, MIN(fecha_referencia) AS mas_antigua')
-            ->groupBy('prioridad')
             ->get()
-            ->keyBy('prioridad');
+            ->groupBy('prioridad')
+            ->map(fn ($filas) => (object) [
+                'total' => (int) $filas->sum('total'),
+                'mas_antigua' => $filas->min('mas_antigua'),
+            ]);
 
         $pendientes = (int) $porPrioridad->sum('total');
 
