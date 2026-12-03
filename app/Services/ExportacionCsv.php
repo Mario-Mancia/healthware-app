@@ -43,6 +43,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * módulo es el nombre de la ruta de su listado: así el encabezado de esa pantalla
  * sabe sola si debe ofrecer el botón «Exportar».
  *
+ * Excepción al criterio de «sin contenido clínico»: el CSV de recetas incluye los medicamentos,
+ * como respaldo del médico y para entregarlo en casos excepcionales, y solo con acceso al expediente.
+ *
  * Módulos que se pueden exportar: los listados principales (fase E1) y los catálogos, la
  * hospitalización, el personal, la seguridad y el soporte (fase E2). El contenido clínico
  * (expedientes, notas, signos vitales) y lo personal (tareas, notificaciones, anuncios) no se
@@ -115,9 +118,10 @@ class ExportacionCsv
         $modulo = $this->modulos()[$clave];
         $consulta = $this->consulta($clave, $usuario);
         $columnas = $modulo['columnas'];
+        $filas = $modulo['filas'] ?? null;
         $nombre = 'healthware_' . $modulo['archivo'] . '_' . now()->format('Y-m-d_Hi') . '.csv';
 
-        return response()->streamDownload(function () use ($consulta, $columnas) {
+        return response()->streamDownload(function () use ($consulta, $columnas, $filas, $usuario) {
             $salida = fopen('php://output', 'w');
 
             // BOM para que Excel abra el archivo como UTF-8.
@@ -125,7 +129,16 @@ class ExportacionCsv
             $this->escribirFila($salida, array_keys($columnas));
 
             foreach ($consulta->lazyById(self::BLOQUE) as $registro) {
-                $this->escribirFila($salida, array_map(fn ($valor) => $valor($registro), array_values($columnas)));
+                if ($filas === null) {
+                    $this->escribirFila($salida, array_map(fn ($valor) => $valor($registro), array_values($columnas)));
+
+                    continue;
+                }
+
+                // Módulos que salen en varias filas por registro (por ejemplo, una por medicamento).
+                foreach ($filas($registro, $usuario) as $fila) {
+                    $this->escribirFila($salida, $fila);
+                }
             }
 
             fclose($salida);
@@ -180,6 +193,29 @@ class ExportacionCsv
         return $this->modulos()[$clave]['consulta']($usuario, $this->idDoctor($usuario));
     }
 
+    /** @var array<int, array<int, int>> Pacientes con acceso excepcional vigente, por usuario. */
+    private array $accesosVigentes = [];
+
+    /**
+     * ¿Puede el usuario ver el contenido clínico de este paciente? El médico, en los pacientes
+     * que ya limita la consulta del módulo; el administrador, solo con acceso excepcional vigente.
+     */
+    private function puedeVerClinico(Usuario $usuario, int $idPaciente): bool
+    {
+        if (!$usuario->tieneRol(Usuario::ROL_ADMINISTRADOR)) {
+            return $usuario->tieneRol(Usuario::ROL_MEDICO);
+        }
+
+        $this->accesosVigentes[$usuario->getKey()] ??= AccesoExcepcional::query()
+            ->vigentes()
+            ->where('id_usuario', $usuario->getKey())
+            ->pluck('id_paciente')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return in_array($idPaciente, $this->accesosVigentes[$usuario->getKey()], true);
+    }
+
     private function idDoctor(Usuario $usuario): ?int
     {
         if (!$usuario->tieneRol(Usuario::ROL_MEDICO)) {
@@ -190,7 +226,10 @@ class ExportacionCsv
     }
 
     /**
-     * @return array<string, array{titulo:string, archivo:string, roles:array<int,string>, doctor?:bool, consulta:\Closure, columnas:array<string,\Closure>}>
+     * Si un módulo trae «filas», esa función arma las filas de cada registro (en el orden de
+     * «columnas», que solo aporta los encabezados); si no, sale una fila por registro.
+     *
+     * @return array<string, array{titulo:string, archivo:string, roles:array<int,string>, doctor?:bool, consulta:\Closure, columnas:array<string,\Closure>, filas?:\Closure}>
      */
     private function modulos(): array
     {
@@ -559,21 +598,63 @@ class ExportacionCsv
                 'doctor' => true,
                 'roles' => [$admin, $medico],
                 'consulta' => fn (Usuario $u, ?int $idDoctor) => Receta::query()
-                    ->with(['registroMedico' => fn ($q) => $q->with($paciente() + ['doctor.usuario'])])
-                    ->withCount('detalles')
+                    ->with(['registroMedico' => fn ($q) => $q->with($paciente() + ['doctor.usuario']), 'detalles.medicamento'])
                     ->when($idDoctor, fn ($q) => $q->whereHas(
                         'registroMedico',
                         fn ($registro) => $registro->whereIn('id_paciente', Paciente::idsAtendidosPor($idDoctor))
                     )),
-                // Solo el encabezado: sin notas, medicamentos ni indicaciones (contenido clínico).
+                // Una fila por medicamento recetado. El contenido clínico (medicamentos, dosis,
+                // indicaciones y notas) sale solo si el usuario puede consultar ese expediente:
+                // el médico en sus pacientes y el administrador solo con acceso excepcional vigente.
                 'columnas' => [
-                    'ID' => fn (Receta $m) => $m->id,
-                    'Fecha de prescripción' => fn (Receta $m) => $this->fechaHora($m->fecha_prescripcion),
-                    'Paciente' => fn (Receta $m) => $this->nombre($m->registroMedico?->paciente),
-                    'Identificación' => fn (Receta $m) => $m->registroMedico?->paciente?->numero_identificacion,
-                    'Médico' => fn (Receta $m) => $this->nombre($m->registroMedico?->doctor?->usuario),
-                    'Medicamentos recetados' => fn (Receta $m) => $m->detalles_count,
+                    'ID' => null,
+                    'Fecha de prescripción' => null,
+                    'Paciente' => null,
+                    'Identificación' => null,
+                    'Médico' => null,
+                    'Medicamento' => null,
+                    'Principio activo' => null,
+                    'Presentación' => null,
+                    'Concentración' => null,
+                    'Dosis' => null,
+                    'Frecuencia' => null,
+                    'Duración' => null,
+                    'Vía de administración' => null,
+                    'Indicaciones' => null,
+                    'Notas de la receta' => null,
                 ],
+                'filas' => function (Receta $receta, Usuario $u) {
+                    $registro = $receta->registroMedico;
+                    $base = [
+                        $receta->id,
+                        $this->fechaHora($receta->fecha_prescripcion),
+                        $this->nombre($registro?->paciente),
+                        $registro?->paciente?->numero_identificacion,
+                        $this->nombre($registro?->doctor?->usuario),
+                    ];
+                    $vacias = array_fill(0, 10, '');
+
+                    if (!$this->puedeVerClinico($u, (int) $registro?->id_paciente)) {
+                        return [array_merge($base, $vacias)];
+                    }
+
+                    if ($receta->detalles->isEmpty()) {
+                        return [array_merge($base, array_slice($vacias, 0, 9), [$receta->notas])];
+                    }
+
+                    return $receta->detalles->map(fn ($d) => array_merge($base, [
+                        $d->medicamento?->nombre,
+                        $d->medicamento?->principio_activo,
+                        $d->medicamento?->presentacion,
+                        $d->medicamento?->concentracion,
+                        $d->dosis,
+                        $d->frecuencia,
+                        $d->duracion,
+                        $d->via_administracion,
+                        $d->instrucciones,
+                        $receta->notas,
+                    ]))->all();
+                },
             ],
 
             // ------------------------------------------------- E2 · seguridad y soporte

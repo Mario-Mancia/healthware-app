@@ -434,6 +434,8 @@
 
 {{-- Botón «Exportar CSV» de los listados (solo en las pantallas exportables) --}}
 @include('layouts.partials.exportar')
+{{-- Botón «Imprimir» de los documentos (solo en las pantallas que tienen uno) --}}
+@include('layouts.partials.documentos')
 
 @stack('scripts')
 

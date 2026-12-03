@@ -122,7 +122,7 @@
                         <tbody>
                             @foreach($listaPagos as $item)
                                 <tr>
-                                    <td class="hw-mono">{{ $item->referencia }}</td>
+                                    <td class="hw-mono" data-doc-id="{{ $item->id }}">{{ $item->referencia }}</td>
                                     <td>
                                         <a href="{{ route('facturas.ver', ['id' => $item->id_factura]) }}">{{ $item->factura?->numero_factura ?? '—' }}</a>
                                     </td>

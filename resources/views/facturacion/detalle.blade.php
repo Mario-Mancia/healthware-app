@@ -38,7 +38,7 @@
                     <span class="material-symbols-outlined">arrow_back</span>
                     Volver al listado
                 </a>
-                <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+                <button type="button" class="btn btn-outline-primary" onclick="window.open('{{ route('documentos.imprimir', ['documento' => 'factura', 'id' => $factura->id, 'imprimir' => 1]) }}', '_blank')">
                     <span class="material-symbols-outlined">print</span>
                     Imprimir o guardar PDF
                 </button>

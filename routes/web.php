@@ -10,6 +10,7 @@ use App\Http\Controllers\CondicionMedicaController;
 use App\Http\Controllers\DetalleRecetaController;
 use App\Http\Controllers\DiagnosticoController;
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\ExportacionController;
@@ -69,6 +70,9 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
 
         // Exportación de listados a CSV (cada rol exporta solo lo que ya ve; ver ExportacionCsv)
         Route::get('exportar/{modulo}/csv', [ExportacionController::class, 'csv'])->name('exportar.csv');
+
+        // Documentos imprimibles (cada rol imprime solo lo que ya puede consultar; ver DocumentoController)
+        Route::get('imprimir/{documento}/{id}', [DocumentoController::class, 'imprimir'])->whereNumber('id')->whereIn('documento', ['factura', 'orden', 'pago', 'receta', 'hoja_alta', 'referencia', 'constancia_cita'])->name('documentos.imprimir');
 
         // Perfil propio
         Route::get('perfil', [PerfilController::class, 'index'])->name('perfil');

@@ -135,7 +135,7 @@
                                     <td>
                                         <div class="hw-actions">
                                             <button type="button" class="hw-action-button" data-bs-toggle="modal" data-bs-target="#modalVerOrden"
-                                                    data-id="{{ $item->id }}" title="Consultar orden" aria-label="Consultar orden">
+                                                    data-id="{{ $item->id }}" data-doc-id="{{ $item->id }}" title="Consultar orden" aria-label="Consultar orden">
                                                 <span class="material-symbols-outlined">visibility</span>
                                             </button>
                                             @if($item->factura && $esContador)

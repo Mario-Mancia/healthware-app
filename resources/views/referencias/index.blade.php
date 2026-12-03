@@ -149,7 +149,7 @@
                                     <td>
                                         <div class="hw-actions">
                                             <button type="button" class="hw-action-button" data-bs-toggle="modal" data-bs-target="#modalVerReferencia"
-                                                    title="Consultar referencia" aria-label="Consultar referencia"
+                                                    data-doc-id="{{ $item->id }}" title="Consultar referencia" aria-label="Consultar referencia"
                                                     data-numero="{{ $item->numero_referencia }}"
                                                     data-estado="{{ ucfirst($estadoMostrado) }}"
                                                     data-paciente="{{ $nombrePaciente }} (DUI {{ $item->paciente?->numero_identificacion ?? '—' }})"

@@ -1,0 +1,107 @@
+/*
+ * HealthWare · Vista previa de los documentos imprimibles
+ * Archivo: public/css/documento.css
+ *
+ * Página aparte (layouts/impresion.blade.php): una hoja blanca sobre fondo gris con una barra de
+ * acciones. Al imprimir solo queda la hoja; el formato del documento está en impresion.css.
+ */
+
+body.hw-doc-impresion {
+    margin: 0;
+    background: #e7e5ea;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000;
+}
+
+.doc-barra {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid #cac4d0;
+}
+
+.doc-boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid #6750a4;
+    border-radius: 999px;
+    background: #fff;
+    color: #6750a4;
+    font: 600 0.9rem Arial, Helvetica, sans-serif;
+    cursor: pointer;
+}
+
+.doc-boton:hover {
+    background: #f3edf7;
+}
+
+.doc-boton-primario {
+    background: #6750a4;
+    color: #fff;
+}
+
+.doc-boton-primario:hover {
+    background: #5a4691;
+}
+
+.doc-boton .material-symbols-outlined {
+    font-size: 1.2rem;
+}
+
+.doc-hoja {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 210mm;
+    min-height: 260mm;
+    margin: 1rem auto 2rem;
+    padding: 14mm 12mm;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+}
+
+@media (max-width: 720px) {
+    .doc-hoja {
+        margin: 0;
+        padding: 1rem;
+        box-shadow: none;
+    }
+
+    .imp-encabezado,
+    .imp-firmas {
+        flex-direction: column;
+    }
+
+    .imp-titulo {
+        text-align: left;
+    }
+
+    .imp-firma {
+        max-width: none;
+    }
+}
+
+@media print {
+    body.hw-doc-impresion {
+        background: #fff;
+    }
+
+    .doc-barra {
+        display: none !important;
+    }
+
+    .doc-hoja {
+        max-width: none;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+}

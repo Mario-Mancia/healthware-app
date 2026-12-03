@@ -111,7 +111,7 @@
                                     <button type="button" class="hw-action-button"
                                             data-bs-toggle="modal" data-bs-target="#modalVer"
                                             data-id="{{ $item->id }}"
-                                            title="Consultar receta" aria-label="Consultar receta">
+                                            data-doc-id="{{ $item->id }}" title="Consultar receta" aria-label="Consultar receta">
                                         <span class="material-symbols-outlined">visibility</span>
                                     </button>
                                 </div>
