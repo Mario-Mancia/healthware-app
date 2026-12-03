@@ -2,17 +2,33 @@
 
 namespace App\Services;
 
+use App\Models\AccesoExcepcional;
+use App\Models\Alergia;
+use App\Models\AuditoriaExpediente;
 use App\Models\Bitacora;
+use App\Models\Camilla;
 use App\Models\Cita;
+use App\Models\CondicionMedica;
+use App\Models\Diagnostico;
 use App\Models\Doctor;
+use App\Models\Especialidad;
+use App\Models\Estado;
 use App\Models\Factura;
+use App\Models\HorarioDoctor;
 use App\Models\Ingreso;
 use App\Models\Medicamento;
 use App\Models\Orden;
 use App\Models\Paciente;
 use App\Models\Pago;
+use App\Models\Receta;
 use App\Models\ReferenciaMedica;
+use App\Models\RelacionAsistencial;
+use App\Models\Rol;
+use App\Models\Sala;
 use App\Models\Servicio;
+use App\Models\Ticket;
+use App\Models\TipoSala;
+use App\Models\TipoSanguineo;
 use App\Models\Usuario;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +43,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * módulo es el nombre de la ruta de su listado: así el encabezado de esa pantalla
  * sabe sola si debe ofrecer el botón «Exportar».
  *
+ * Módulos que se pueden exportar: los listados principales (fase E1) y los catálogos, la
+ * hospitalización, el personal, la seguridad y el soporte (fase E2). El contenido clínico
+ * (expedientes, notas, signos vitales) y lo personal (tareas, notificaciones, anuncios) no se
+ * exporta.
+ *
  * Reglas fijas: nunca salen contraseñas ni textos clínicos; cada rol exporta solo
  * lo que ya ve en pantalla; el archivo es UTF-8 con BOM (Excel respeta las tildes),
  * separado por comas, con fechas ISO y montos con punto decimal; las celdas que
@@ -36,6 +57,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ExportacionCsv
 {
     private const BLOQUE = 500;
+
+    /** Día de la semana según ISO (1 = lunes). */
+    private const DIAS = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
 
     // ---------------------------------------------------------------- consulta
 
@@ -60,12 +84,20 @@ class ExportacionCsv
 
     public function permitido(string $clave, Usuario $usuario): bool
     {
-        if (!$this->existe($clave) || !$usuario->tieneRol(...$this->modulos()[$clave]['roles'])) {
+        if (!$this->existe($clave)) {
             return false;
         }
 
-        // Un médico sin registro de doctor no tiene registros propios que exportar.
-        return !$usuario->tieneRol(Usuario::ROL_MEDICO) || $this->idDoctor($usuario) !== null;
+        $modulo = $this->modulos()[$clave];
+
+        if (!$usuario->tieneRol(...$modulo['roles'])) {
+            return false;
+        }
+
+        // En los módulos que el médico ve solo en lo suyo, sin registro de doctor no hay nada que exportar.
+        return !($modulo['doctor'] ?? false)
+            || !$usuario->tieneRol(Usuario::ROL_MEDICO)
+            || $this->idDoctor($usuario) !== null;
     }
 
     /**
@@ -158,7 +190,7 @@ class ExportacionCsv
     }
 
     /**
-     * @return array<string, array{titulo:string, archivo:string, roles:array<int,string>, consulta:\Closure, columnas:array<string,\Closure>}>
+     * @return array<string, array{titulo:string, archivo:string, roles:array<int,string>, doctor?:bool, consulta:\Closure, columnas:array<string,\Closure>}>
      */
     private function modulos(): array
     {
@@ -193,6 +225,7 @@ class ExportacionCsv
             'pacientes' => [
                 'titulo' => 'Pacientes',
                 'archivo' => 'pacientes',
+                'doctor' => true,
                 'roles' => [$admin, $recepcion, $medico],
                 'consulta' => fn (Usuario $u, ?int $idDoctor) => Paciente::query()
                     ->with('tipoSanguineo')
@@ -238,6 +271,7 @@ class ExportacionCsv
             'citas' => [
                 'titulo' => 'Citas médicas',
                 'archivo' => 'citas',
+                'doctor' => true,
                 'roles' => [$admin, $recepcion, $medico],
                 'consulta' => fn (Usuario $u, ?int $idDoctor) => Cita::query()
                     ->with($paciente() + ['doctor.usuario', 'doctor.especialidad'])
@@ -260,6 +294,7 @@ class ExportacionCsv
             'referencias' => [
                 'titulo' => 'Referencias médicas',
                 'archivo' => 'referencias',
+                'doctor' => true,
                 'roles' => [$admin, $recepcion, $medico],
                 'consulta' => fn (Usuario $u, ?int $idDoctor) => ReferenciaMedica::query()
                     ->with($paciente() + ['doctorOrigen.usuario', 'doctorDestino.usuario', 'especialidadDestino'])
@@ -284,6 +319,7 @@ class ExportacionCsv
             'ingresos' => [
                 'titulo' => 'Ingresos hospitalarios',
                 'archivo' => 'ingresos',
+                'doctor' => true,
                 'roles' => [$admin, $recepcion, $medico],
                 'consulta' => fn (Usuario $u, ?int $idDoctor) => Ingreso::query()
                     ->with($paciente() + ['doctor.usuario', 'orden'])
@@ -412,6 +448,224 @@ class ExportacionCsv
                     'Descripción' => fn (Bitacora $m) => $m->descripcion,
                     'IP' => fn (Bitacora $m) => $m->ip_address,
                 ],
+            ],
+
+            // ------------------------------------------------------------ E2 · catálogos
+
+            'especialidades' => $this->catalogo('Especialidades', 'especialidades', [$admin, $recepcion, $medico], Especialidad::class, 'Especialidad', 'especialidad'),
+            'tipos-sanguineos' => $this->catalogo('Tipos sanguíneos', 'tipos_sanguineos', [$admin, $recepcion, $medico], TipoSanguineo::class, 'Tipo sanguíneo', 'tipo_sanguineo'),
+            'diagnosticos' => $this->catalogo('Diagnósticos', 'diagnosticos', [$admin, $medico], Diagnostico::class, 'Diagnóstico', 'diagnostico'),
+            'condiciones-medicas' => $this->catalogo('Condiciones médicas', 'condiciones_medicas', [$admin, $medico], CondicionMedica::class, 'Condición médica', 'condicion_medica'),
+            'alergias' => $this->catalogo('Alergias', 'alergias', [$admin, $medico], Alergia::class, 'Alergia', 'alergia'),
+            'estados' => $this->catalogo('Estados de usuario', 'estados', [$admin], Estado::class, 'Estado', 'estado'),
+            'roles' => $this->catalogo('Roles', 'roles', [$admin], Rol::class, 'Rol', 'rol'),
+
+            // ------------------------------------------------------- E2 · hospitalización
+
+            'tipos_sala' => [
+                'titulo' => 'Tipos de sala',
+                'archivo' => 'tipos_sala',
+                'roles' => [$admin, $recepcion, $medico],
+                'consulta' => fn () => TipoSala::query()->with('servicio')->withCount('salas'),
+                'columnas' => [
+                    'ID' => fn (TipoSala $m) => $m->id,
+                    'Nombre' => fn (TipoSala $m) => $m->nombre,
+                    'Descripción' => fn (TipoSala $m) => $m->descripcion,
+                    'Servicio de cobro' => fn (TipoSala $m) => $m->servicio?->servicio,
+                    'Tarifa diaria' => fn (TipoSala $m) => $this->dinero($m->tarifaDiaria()),
+                    'Es de emergencia' => fn (TipoSala $m) => $this->si($m->es_emergencia),
+                    'Salas' => fn (TipoSala $m) => $m->salas_count,
+                ],
+            ],
+
+            'salas' => [
+                'titulo' => 'Salas',
+                'archivo' => 'salas',
+                'roles' => [$admin, $recepcion, $medico],
+                'consulta' => fn () => Sala::query()->with('tipoSala')->withCount('camillas'),
+                'columnas' => [
+                    'ID' => fn (Sala $m) => $m->id,
+                    'Código' => fn (Sala $m) => $m->codigo,
+                    'Nombre' => fn (Sala $m) => $m->nombre,
+                    'Tipo de sala' => fn (Sala $m) => $m->tipoSala?->nombre,
+                    'Ubicación' => fn (Sala $m) => $m->ubicacion,
+                    'Activa' => fn (Sala $m) => $this->si($m->activa),
+                    'Camillas' => fn (Sala $m) => $m->camillas_count,
+                ],
+            ],
+
+            'camillas' => [
+                'titulo' => 'Camillas',
+                'archivo' => 'camillas',
+                'roles' => [$admin, $recepcion, $medico],
+                'consulta' => fn () => Camilla::query()->with('sala.tipoSala'),
+                'columnas' => [
+                    'ID' => fn (Camilla $m) => $m->id,
+                    'Código' => fn (Camilla $m) => $m->codigo,
+                    'Sala' => fn (Camilla $m) => $m->sala?->nombre,
+                    'Tipo de sala' => fn (Camilla $m) => $m->sala?->tipoSala?->nombre,
+                    'Estado' => fn (Camilla $m) => $m->estado,
+                    'Observaciones' => fn (Camilla $m) => $m->observaciones,
+                ],
+            ],
+
+            // ------------------------------------------------------------ E2 · personal
+
+            'horarios' => [
+                'titulo' => 'Horarios de doctores',
+                'archivo' => 'horarios',
+                'doctor' => true,
+                'roles' => [$admin, $recepcion, $medico],
+                'consulta' => fn (Usuario $u, ?int $idDoctor) => HorarioDoctor::query()
+                    ->with(['doctor.usuario', 'doctor.especialidad'])
+                    ->when($idDoctor, fn ($q) => $q->where('id_doctor', $idDoctor)),
+                'columnas' => [
+                    'ID' => fn (HorarioDoctor $m) => $m->id,
+                    'Doctor' => fn (HorarioDoctor $m) => $this->nombre($m->doctor?->usuario),
+                    'Especialidad' => fn (HorarioDoctor $m) => $m->doctor?->especialidad?->especialidad,
+                    'Día' => fn (HorarioDoctor $m) => self::DIAS[(int) $m->dia_semana] ?? $m->dia_semana,
+                    'Hora de inicio' => fn (HorarioDoctor $m) => $this->hora($m->hora_inicio),
+                    'Hora de fin' => fn (HorarioDoctor $m) => $this->hora($m->hora_fin),
+                ],
+            ],
+
+            'relaciones' => [
+                'titulo' => 'Relaciones asistenciales',
+                'archivo' => 'relaciones_asistenciales',
+                'doctor' => true,
+                'roles' => [$admin, $medico],
+                'consulta' => fn (Usuario $u, ?int $idDoctor) => RelacionAsistencial::query()
+                    ->with($paciente() + ['doctor.usuario', 'doctor.especialidad', 'referenciaMedica'])
+                    ->when($idDoctor, fn ($q) => $q->where('id_doctor', $idDoctor)),
+                // Sin motivo ni motivo de cierre: texto libre del expediente.
+                'columnas' => [
+                    'ID' => fn (RelacionAsistencial $m) => $m->id,
+                    'Paciente' => fn (RelacionAsistencial $m) => $this->nombre($m->paciente),
+                    'Identificación' => fn (RelacionAsistencial $m) => $m->paciente?->numero_identificacion,
+                    'Doctor' => fn (RelacionAsistencial $m) => $this->nombre($m->doctor?->usuario),
+                    'Especialidad' => fn (RelacionAsistencial $m) => $m->doctor?->especialidad?->especialidad,
+                    'Tipo' => fn (RelacionAsistencial $m) => $m->tipo_relacion,
+                    'Estado' => fn (RelacionAsistencial $m) => $m->estado,
+                    'Inicio' => fn (RelacionAsistencial $m) => $this->fechaHora($m->fecha_inicio),
+                    'Fin' => fn (RelacionAsistencial $m) => $this->fechaHora($m->fecha_fin),
+                    'Cita' => fn (RelacionAsistencial $m) => $m->id_cita,
+                    'Referencia' => fn (RelacionAsistencial $m) => $m->referenciaMedica?->numero_referencia,
+                ],
+            ],
+
+            'recetas' => [
+                'titulo' => 'Recetas',
+                'archivo' => 'recetas',
+                'doctor' => true,
+                'roles' => [$admin, $medico],
+                'consulta' => fn (Usuario $u, ?int $idDoctor) => Receta::query()
+                    ->with(['registroMedico' => fn ($q) => $q->with($paciente() + ['doctor.usuario'])])
+                    ->withCount('detalles')
+                    ->when($idDoctor, fn ($q) => $q->whereHas(
+                        'registroMedico',
+                        fn ($registro) => $registro->whereIn('id_paciente', Paciente::idsAtendidosPor($idDoctor))
+                    )),
+                // Solo el encabezado: sin notas, medicamentos ni indicaciones (contenido clínico).
+                'columnas' => [
+                    'ID' => fn (Receta $m) => $m->id,
+                    'Fecha de prescripción' => fn (Receta $m) => $this->fechaHora($m->fecha_prescripcion),
+                    'Paciente' => fn (Receta $m) => $this->nombre($m->registroMedico?->paciente),
+                    'Identificación' => fn (Receta $m) => $m->registroMedico?->paciente?->numero_identificacion,
+                    'Médico' => fn (Receta $m) => $this->nombre($m->registroMedico?->doctor?->usuario),
+                    'Medicamentos recetados' => fn (Receta $m) => $m->detalles_count,
+                ],
+            ],
+
+            // ------------------------------------------------- E2 · seguridad y soporte
+
+            'accesos_excepcionales' => [
+                'titulo' => 'Accesos excepcionales',
+                'archivo' => 'accesos_excepcionales',
+                'roles' => [$admin, $medico],
+                'consulta' => fn (Usuario $u) => AccesoExcepcional::query()
+                    ->with($paciente() + ['usuario.rol', 'revisor'])
+                    ->when(!$u->tieneRol($admin), fn ($q) => $q->where('id_usuario', $u->getKey())),
+                'columnas' => [
+                    'ID' => fn (AccesoExcepcional $m) => $m->id,
+                    'Paciente' => fn (AccesoExcepcional $m) => $this->nombre($m->paciente),
+                    'Identificación' => fn (AccesoExcepcional $m) => $m->paciente?->numero_identificacion,
+                    'Usuario' => fn (AccesoExcepcional $m) => $this->nombre($m->usuario),
+                    'Rol' => fn (AccesoExcepcional $m) => $m->usuario?->rol?->rol,
+                    'Inicio' => fn (AccesoExcepcional $m) => $this->fechaHora($m->fecha_inicio),
+                    'Expira' => fn (AccesoExcepcional $m) => $this->fechaHora($m->fecha_expiracion),
+                    'Estado' => fn (AccesoExcepcional $m) => $m->estadoVisible(),
+                    'Motivo' => fn (AccesoExcepcional $m) => $m->motivo,
+                    'Revisado por' => fn (AccesoExcepcional $m) => $this->nombre($m->revisor),
+                    'Revisado en' => fn (AccesoExcepcional $m) => $this->fechaHora($m->revisado_en),
+                    'Observación de la revisión' => fn (AccesoExcepcional $m) => $m->observacion_revision,
+                    'IP' => fn (AccesoExcepcional $m) => $m->ip,
+                ],
+            ],
+
+            'auditoria_expedientes' => [
+                'titulo' => 'Auditoría de expedientes',
+                'archivo' => 'auditoria_expedientes',
+                'roles' => [$admin],
+                'consulta' => fn () => AuditoriaExpediente::query()->with($paciente() + ['usuario', 'doctor.usuario']),
+                // Sin «datos relevantes»: puede traer contenido del expediente.
+                'columnas' => [
+                    'ID' => fn (AuditoriaExpediente $m) => $m->id,
+                    'Fecha' => fn (AuditoriaExpediente $m) => $this->fechaHora($m->created_at),
+                    'Acción' => fn (AuditoriaExpediente $m) => $m->tipo_accion,
+                    'Entidad' => fn (AuditoriaExpediente $m) => $m->entidad,
+                    'ID del registro' => fn (AuditoriaExpediente $m) => $m->id_registro,
+                    'Paciente' => fn (AuditoriaExpediente $m) => $this->nombre($m->paciente),
+                    'Identificación' => fn (AuditoriaExpediente $m) => $m->paciente?->numero_identificacion,
+                    'Usuario' => fn (AuditoriaExpediente $m) => $this->nombre($m->usuario),
+                    'Doctor' => fn (AuditoriaExpediente $m) => $this->nombre($m->doctor?->usuario),
+                    'Motivo' => fn (AuditoriaExpediente $m) => $m->motivo,
+                    'IP' => fn (AuditoriaExpediente $m) => $m->ip,
+                ],
+            ],
+
+            'tickets' => [
+                'titulo' => 'Tickets de soporte',
+                'archivo' => 'tickets',
+                'roles' => [$admin, $medico, $recepcion, $contador],
+                'consulta' => fn (Usuario $u) => Ticket::query()
+                    ->with(['usuario', 'administrador'])
+                    ->when(!$u->tieneRol($admin), fn ($q) => $q->where('id_usuario', $u->getKey())),
+                // Sin descripción ni resolución: texto libre.
+                'columnas' => [
+                    'Código' => fn (Ticket $m) => $m->codigo(),
+                    'Título' => fn (Ticket $m) => $m->titulo,
+                    'Tipo' => fn (Ticket $m) => $m->tipo,
+                    'Prioridad' => fn (Ticket $m) => $m->prioridad,
+                    'Estado' => fn (Ticket $m) => $m->estado,
+                    'Módulo afectado' => fn (Ticket $m) => $m->modulo_afectado,
+                    'Reportado por' => fn (Ticket $m) => $this->nombre($m->usuario),
+                    'Atendido por' => fn (Ticket $m) => $this->nombre($m->administrador),
+                    'Creado' => fn (Ticket $m) => $this->fechaHora($m->created_at),
+                    'Tomado' => fn (Ticket $m) => $this->fechaHora($m->tomado_en),
+                    'Finalizado' => fn (Ticket $m) => $this->fechaHora($m->finalizado_en),
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Catálogo sencillo de tres columnas: ID, nombre y descripción.
+     *
+     * @param  array<int, string>  $roles
+     * @param  class-string<Model>  $modelo
+     * @return array{titulo:string, archivo:string, roles:array<int,string>, consulta:\Closure, columnas:array<string,\Closure>}
+     */
+    private function catalogo(string $titulo, string $archivo, array $roles, string $modelo, string $etiqueta, string $campo): array
+    {
+        return [
+            'titulo' => $titulo,
+            'archivo' => $archivo,
+            'roles' => $roles,
+            'consulta' => fn () => $modelo::query(),
+            'columnas' => [
+                'ID' => fn (Model $m) => $m->getKey(),
+                $etiqueta => fn (Model $m) => $m->{$campo},
+                'Descripción' => fn (Model $m) => $m->descripcion,
             ],
         ];
     }
