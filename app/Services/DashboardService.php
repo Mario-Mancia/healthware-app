@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Doctor;
 use App\Models\Ingreso;
 use App\Models\Sala;
 use App\Models\Usuario;
@@ -28,16 +29,28 @@ class DashboardService
     {
         return match (true) {
             $usuario->tieneRol(Usuario::ROL_ADMINISTRADOR) => $this->administrador(),
+            $usuario->tieneRol(Usuario::ROL_MEDICO) => $this->medico($this->idDoctor($usuario) ?? abort(404)),
+            $usuario->tieneRol(Usuario::ROL_RECEPCIONISTA) => $this->recepcionista(),
+            $usuario->tieneRol(Usuario::ROL_CONTADOR) => $this->contador(),
             default => abort(404),
         };
     }
 
     /**
-     * Roles que ya tienen dashboard con datos.
+     * Roles que ya tienen dashboard con datos (el médico, además, debe tener
+     * su registro de doctor).
      */
     public function disponiblePara(Usuario $usuario): bool
     {
-        return $usuario->tieneRol(Usuario::ROL_ADMINISTRADOR);
+        if ($usuario->tieneRol(Usuario::ROL_MEDICO)) {
+            return $this->idDoctor($usuario) !== null;
+        }
+
+        return $usuario->tieneRol(
+            Usuario::ROL_ADMINISTRADOR,
+            Usuario::ROL_RECEPCIONISTA,
+            Usuario::ROL_CONTADOR
+        );
     }
 
     // ------------------------------------------------------------------ roles
@@ -78,7 +91,113 @@ class DashboardService
         ];
     }
 
+    /**
+     * Solo la agenda, los ingresos y las referencias del médico indicado.
+     *
+     * @return array<string, mixed>
+     */
+    private function medico(int $idDoctor): array
+    {
+        $desde = $this->inicioDeVentana();
+
+        return $this->base('medico', $desde, [
+            'citas' => 'citas',
+            'referencias' => 'referencias',
+            'ingresos' => 'ingresos',
+            'pacientes' => 'pacientes',
+        ]) + [
+            'series' => [
+                'citas_por_dia' => $this->serie('vista_citas_por_doctor_dia', $desde, ['id_doctor' => $idDoctor]),
+            ],
+            'actual' => [
+                'agenda' => $this->agenda($idDoctor),
+                'ingresos_activos' => Ingreso::activosParaDashboard($idDoctor),
+                'referencias_recibidas' => DB::table('vista_referencias_resumen')
+                    ->where('estado', 'pendiente')
+                    ->where('id_doctor_destino', $idDoctor)
+                    ->get(),
+                'referencias_enviadas' => DB::table('vista_referencias_resumen')
+                    ->where('estado', 'pendiente')
+                    ->where('id_doctor_origen', $idDoctor)
+                    ->get(),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function recepcionista(): array
+    {
+        $desde = $this->inicioDeVentana();
+
+        return $this->base('recepcionista', $desde, [
+            'citas' => 'citas',
+            'referencias' => 'referencias',
+            'ingresos' => 'ingresos',
+            'camillas' => 'camillas',
+            'pacientes' => 'pacientes',
+        ]) + [
+            'series' => [
+                'citas_por_dia' => $this->serie('vista_citas_por_dia', $desde),
+                'citas_por_especialidad_dia' => $this->serie('vista_citas_por_especialidad_dia', $desde),
+                'pacientes_nuevos_por_dia' => $this->serie('vista_pacientes_nuevos_por_dia', $desde),
+            ],
+            'actual' => [
+                'agenda' => $this->agenda(),
+                'referencias_pendientes' => DB::table('vista_referencias_resumen')->where('estado', 'pendiente')->get(),
+                'resumen_hospitalario' => Ingreso::resumenHospitalario(),
+                'ocupacion_por_sala' => Sala::ocupacion(),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function contador(): array
+    {
+        $desde = $this->inicioDeVentana();
+
+        return $this->base('contador', $desde, [
+            'ordenes' => 'ordenes',
+            'facturas' => 'facturas',
+            'pagos' => 'pagos',
+        ]) + [
+            'series' => [
+                'facturacion_por_dia' => $this->serie('vista_facturacion_por_dia', $desde),
+                'pagos_por_dia' => $this->serie('vista_pagos_por_dia', $desde),
+                'servicios_por_dia' => $this->serie('vista_servicios_por_dia', $desde),
+                'cobro_hospitalario_por_dia' => $this->serie('vista_cobro_hospitalario_por_dia', $desde),
+            ],
+            'actual' => [
+                'cartera_por_tramo' => DB::table('vista_cartera_por_tramo')->orderBy('orden')->get(),
+                'ordenes_por_facturar' => DB::table('vista_ordenes_por_facturar')->first(),
+            ],
+        ];
+    }
+
     // ---------------------------------------------------------------- ayudas
+
+    private function idDoctor(Usuario $usuario): ?int
+    {
+        return Doctor::buscarPorUsuario($usuario->getKey())?->getKey();
+    }
+
+    /**
+     * Citas de hoy y los próximos 14 días (vista_agenda_proxima), de un médico o de todos.
+     *
+     * @return array<int, object>
+     */
+    private function agenda(?int $idDoctor = null): array
+    {
+        return DB::table('vista_agenda_proxima')
+            ->when($idDoctor, fn ($consulta) => $consulta->where('id_doctor', $idDoctor))
+            ->orderBy('fecha_cita')
+            ->orderBy('hora_inicio')
+            ->get()
+            ->all();
+    }
 
     /**
      * Encabezado común de la respuesta: fecha del servidor, ventana de datos y

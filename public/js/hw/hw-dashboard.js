@@ -508,6 +508,8 @@
             sumarDias: sumarDias,
             diasEntre: diasEntre,
             dmy: dmy,
+            diaCorto: diaCorto,
+            diaLargo: diaLargo,
             entero: entero,
             decimal: decimal,
             dinero: dinero,

@@ -196,5 +196,6 @@
 @push('scripts')
     <script src="{{ asset('js/hw/hw-graficos.js') }}"></script>
     <script src="{{ asset('js/hw/hw-dashboard.js') }}"></script>
+    <script src="{{ asset('js/dashboard/hw-paneles.js') }}"></script>
     <script src="{{ asset('js/dashboard/administrador.js') }}"></script>
 @endpush
