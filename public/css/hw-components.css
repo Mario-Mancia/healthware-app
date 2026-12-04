@@ -290,3 +290,6 @@ table.dataTable.hw-data-table > thead .sorting::before, table.dataTable.hw-data-
 /* Foto de perfil dentro del avatar de las listas */
 .hw-avatar { overflow: hidden; }
 .hw-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Aviso de la cuenta administradora principal en la ventana de edición de usuarios */
+.hw-principal-aviso { margin: 0.25rem 0 0; color: var(--md-sys-color-primary); font-size: 0.85rem; font-weight: 600; }

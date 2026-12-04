@@ -65,4 +65,8 @@
     @if($contrasenhaTemporal)
         <p style="margin:0;font-size:13px;color:#625b71;">Por seguridad, no comparta esta contraseña con nadie y elimine este mensaje cuando termine de cambiarla.</p>
     @endif
+    @if($contrasenhaTemporal)
+        <p style="margin:16px 0 0;font-size:13px;color:#625b71;">Al entrar por primera vez deberá aceptar los <a href="{{ \App\Services\CorreosService::ruta('terminos') }}" style="color:#6750a4;">términos y condiciones de uso del sistema</a>. Léalos antes de iniciar sesión: incluyen la normativa, lo que no debe hacerse y las penalizaciones.</p>
+    @endif
+
 @endsection

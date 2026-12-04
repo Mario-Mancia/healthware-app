@@ -641,6 +641,19 @@ const Usuarios = (() => {
                 formulario.find('[name="contrasenha_confirmation"]')
                     .val('');
 
+                // Cuenta principal: rol, estado y correo no se pueden cambiar (el servidor también lo impide).
+                // Las opciones no elegidas se desactivan para que el valor siga enviándose con el formulario.
+                const esPrincipal = usuario.es_principal === true;
+
+                formulario.find('#editar_rol option, #editar_estado option').prop('disabled', false);
+
+                if (esPrincipal) {
+                    formulario.find('#editar_rol option, #editar_estado option').not(':selected').prop('disabled', true);
+                }
+
+                formulario.find('[name="correo"]').prop('readOnly', esPrincipal);
+                formulario.find('[data-principal-aviso]').toggleClass('d-none', !esPrincipal);
+
                 $('#editarUsuarioTituloId')
                     .text(usuario.id);
 

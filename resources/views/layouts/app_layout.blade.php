@@ -280,6 +280,12 @@
                         Cambiar contraseña
                     </a>
                 </li>
+                <li>
+                    <a class="dropdown-item" href="{{ route('terminos') }}" target="_blank" rel="noopener">
+                        <span class="material-symbols-outlined">gavel</span>
+                        Términos de uso
+                    </a>
+                </li>
                 <li><hr class="dropdown-divider"></li>
 
                 <li>

@@ -37,6 +37,9 @@ class CambiarContrasenhaRequest extends FormRequest
                 'different:contrasenha_actual',
                 Password::min(8)->mixedCase()->numbers(),
             ],
+
+            // Solo con contraseña temporal (cuenta nueva o restablecida por el administrador).
+            'acepto_terminos' => $this->user()?->debe_cambiar_contrasenha ? ['accepted'] : ['nullable'],
         ];
     }
 
@@ -56,6 +59,7 @@ class CambiarContrasenhaRequest extends FormRequest
             'contrasenha.min' => 'La contraseña debe tener al menos 8 caracteres.',
             'contrasenha.mixed' => 'La contraseña debe incluir mayúsculas y minúsculas.',
             'contrasenha.numbers' => 'La contraseña debe incluir al menos un número.',
+            'acepto_terminos.accepted' => 'Debe aceptar los términos de uso del sistema para continuar.',
         ];
     }
 }

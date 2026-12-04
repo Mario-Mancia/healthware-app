@@ -89,6 +89,17 @@ class Usuario extends Authenticatable
     }
 
     /**
+     * Cuenta administradora principal (la del seeder: ADMIN_CORREO del .env). Es intocable: no se
+     * elimina, no se desactiva y no cambia de rol ni de correo, ni siquiera por ella misma.
+     */
+    public function esAdministradorPrincipal(): bool
+    {
+        $principal = mb_strtolower(trim((string) config('clinica.admin_principal')));
+
+        return $principal !== '' && mb_strtolower(trim((string) $this->correo)) === $principal;
+    }
+
+    /**
      * Contraseña temporal de un solo uso: 12 caracteres con mayúsculas, minúsculas,
      * números y un símbolo, sin letras que se confunden (l, I, O) ni 0 y 1.
      */
@@ -470,6 +481,11 @@ class Usuario extends Authenticatable
         }
 
         if ($usuario->id_estado === self::ESTADO_ELIMINADO) {
+            return false;
+        }
+
+        // Principal: nunca se elimina.
+        if ($usuario->esAdministradorPrincipal()) {
             return false;
         }
 

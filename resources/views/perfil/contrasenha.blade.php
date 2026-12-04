@@ -28,7 +28,7 @@
                     <span class="material-symbols-outlined">info</span>
                     <span>
                         Tu cuenta tiene una contraseña temporal. Debes cambiarla para continuar
-                        usando el sistema.
+                        usando el sistema, y aceptar los términos de uso.
                     </span>
                 </div>
             @endif
@@ -88,6 +88,20 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Solo con contraseña temporal: primer ingreso o contraseña restablecida por el administrador --}}
+                @if($usuario->debe_cambiar_contrasenha)
+                    <div class="form-check perfil-terminos">
+                        <input class="form-check-input @error('acepto_terminos') is-invalid @enderror" type="checkbox"
+                               name="acepto_terminos" id="acepto_terminos" value="1"
+                               {{ old('acepto_terminos') ? 'checked' : '' }} required>
+                        <label class="form-check-label" for="acepto_terminos">
+                            Acepto los
+                            <a href="{{ route('terminos') }}" target="_blank" rel="noopener">términos de uso del sistema</a>
+                            <span class="perfil-terminos-nota">(se abren en otra pestaña)</span>
+                        </label>
+                    </div>
+                @endif
 
                 <div class="perfil-acciones">
                     <button type="submit" class="btn btn-primary">

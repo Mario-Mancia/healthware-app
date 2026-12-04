@@ -57,3 +57,7 @@
     .login-mobile-brand { display: flex; }
     .login-form-panel { padding: 2.25rem 1.5rem; }
 }
+
+/* Enlace a los términos y condiciones de uso */
+.login-terminos { margin: 0.75rem 0 0; text-align: center; font-size: 0.8rem; }
+.login-terminos a { color: var(--md-sys-color-primary); text-decoration: underline; }

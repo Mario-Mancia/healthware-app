@@ -96,9 +96,26 @@
     padding-right: 3rem;
 }
 
+/* Centrado sin transform: el estilo global .btn:active cambia el transform al pulsar y el botón saltaba
+   unos 20 px, por lo que el clic nunca se completaba. El campo mide 3.5rem y el botón 40 px. */
 .perfil-ver-contrasenha {
     position: absolute;
-    top: 50%;
+    top: 0.5rem;
     right: 0.5rem;
-    transform: translateY(-50%);
+    z-index: 3;
+    transform: none;
 }
+
+.perfil-ver-contrasenha:active {
+    transform: none;
+}
+
+/* Edge (Windows) dibuja su propio «ojo» en los campos de contraseña: se oculta para no duplicarlo. */
+.perfil-campo-contrasenha input::-ms-reveal,
+.perfil-campo-contrasenha input::-ms-clear {
+    display: none;
+}
+
+/* Casilla de aceptación de los términos de uso */
+.perfil-terminos { margin-top: 1.25rem; }
+.perfil-terminos-nota { color: var(--md-sys-color-on-surface-variant); font-size: 0.8rem; }

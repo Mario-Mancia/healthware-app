@@ -1,0 +1,64 @@
+/* ============================================================
+   HEALTHWARE - ESTILOS DE LA VISTA: Términos y condiciones de uso
+   Archivo: public/css/terminos.css
+   Blade: resources/views/terminos/index.blade.php
+   (se carga después de login.css, que aporta el marco de las páginas de acceso)
+   ============================================================ */
+
+.auth-main { align-items: flex-start; }
+
+.terminos {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2rem 2.25rem;
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--md-sys-color-surface);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-xl);
+    line-height: 1.6;
+}
+
+.terminos-cabecera { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.terminos-cabecera h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.terminos-cabecera p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
+.terminos-sello { flex: 0 0 auto; width: 56px; height: 56px; display: grid; place-items: center; color: var(--md-sys-color-on-primary-container); background-color: var(--md-sys-color-primary-container); border-radius: var(--md-sys-shape-xl); }
+.terminos-sello .material-symbols-outlined { font-size: 2rem; }
+
+.terminos-resumen { margin: 0 0 1.25rem; padding: 0.9rem 1.1rem; font-size: 0.95rem; color: var(--md-sys-color-on-primary-container); background-color: var(--md-sys-color-primary-container); border-radius: var(--md-sys-shape-md); }
+
+.terminos-indice { margin-bottom: 1.5rem; padding: 0.9rem 1.1rem; font-size: 0.9rem; background-color: var(--md-sys-color-surface-container-low); border-radius: var(--md-sys-shape-md); }
+.terminos-indice ol { margin: 0.4rem 0 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; }
+.terminos-indice a { color: var(--md-sys-color-primary); text-decoration: none; }
+.terminos-indice a:hover { text-decoration: underline; }
+
+.terminos-seccion { margin-bottom: 1.6rem; scroll-margin-top: 1rem; }
+.terminos-seccion h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700; }
+.terminos-seccion h2 span { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; font-size: 0.85rem; color: var(--md-sys-color-on-primary); background-color: var(--md-sys-color-primary); border-radius: var(--md-sys-shape-full); }
+.terminos-seccion p { margin: 0 0 0.6rem; }
+.terminos-seccion ul, .terminos-seccion ol { margin: 0 0 0.6rem; padding-left: 1.3rem; }
+.terminos-seccion li { margin-bottom: 0.35rem; }
+
+.terminos-seccion-alerta { padding: 1rem 1.2rem; background-color: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); border-radius: var(--md-sys-shape-md); }
+.terminos-seccion-alerta h2 span { color: var(--md-sys-color-on-error); background-color: var(--md-sys-color-error); }
+
+.terminos-tabla { margin: 0.6rem 0 0.9rem; overflow-x: auto; }
+.terminos-tabla table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.terminos-tabla th, .terminos-tabla td { padding: 0.65rem 0.8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.terminos-tabla th { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.terminos-nivel { display: inline-block; padding: 0.15rem 0.6rem; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border-radius: var(--md-sys-shape-full); }
+.terminos-nivel-leve { color: #5c4a00; background-color: #ffe9a6; }
+.terminos-nivel-grave { color: #6a2c00; background-color: #ffc99a; }
+.terminos-nivel-muy-grave { color: #ffffff; background-color: #b3261e; }
+
+.terminos-pie { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--md-sys-color-outline-variant); }
+
+@media (max-width: 640px) {
+    .terminos { padding: 1.25rem 1rem; }
+    .terminos-indice ol { columns: 1; }
+}
+
+@media print {
+    .auth-topbar, .auth-footer, .terminos-pie { display: none !important; }
+    .terminos { max-width: none; padding: 0; border: 0; }
+}

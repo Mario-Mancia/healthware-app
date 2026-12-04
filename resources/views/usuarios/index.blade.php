@@ -134,7 +134,7 @@
                                             </span>
 
                                         <span class="hw-identity-caption">
-                                                Cuenta de HealthWare
+                                                {{ $usuario->esAdministradorPrincipal() ? 'Administrador principal' : 'Cuenta de HealthWare' }}
                                             </span>
                                     </div>
                                 </div>
@@ -224,6 +224,13 @@
                                         @endif
 
 
+                                        {{-- principal: sin botón de eliminar --}}
+                                        @if($usuario->esAdministradorPrincipal())
+                                            <span class="hw-deleted-label" title="La cuenta del administrador principal no se puede eliminar">
+                                                <span class="material-symbols-outlined">lock</span>
+                                                Cuenta protegida
+                                            </span>
+                                        @else
                                         {{-- ELIMINAR --}}
                                         <button type="button"
                                                 class="hw-action-button hw-action-delete"
@@ -239,6 +246,7 @@
                                                     delete
                                                 </span>
                                         </button>
+                                        @endif {{-- fin: cuenta principal --}}
 
                                     @else
 
@@ -768,6 +776,7 @@
                                 <div>
                                     <h3>Cuenta y permisos</h3>
                                     <p>Administra el rol y el estado del usuario.</p>
+                                    <p class="hw-principal-aviso d-none" data-principal-aviso>Cuenta principal protegida: no se puede cambiar su rol, su estado ni su correo.</p>
                                 </div>
                             </div>
 

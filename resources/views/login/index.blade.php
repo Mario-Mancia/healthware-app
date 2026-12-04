@@ -221,6 +221,10 @@
 
                     </div>
 
+                    <p class="login-terminos">
+                        <a href="{{ route('terminos') }}" target="_blank" rel="noopener">Términos y condiciones de uso del sistema</a>
+                    </p>
+
                 </div>
 
             </section>

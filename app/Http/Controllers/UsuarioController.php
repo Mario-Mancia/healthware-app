@@ -98,7 +98,7 @@ class UsuarioController extends Controller
             );
         }
 
-        return response()->json($usuario->load('doctor')->makeVisible('salario'));
+        return response()->json($usuario->load('doctor')->makeVisible('salario')->setAttribute('es_principal', $usuario->esAdministradorPrincipal()));
     }
 
     /**
@@ -121,6 +121,14 @@ class UsuarioController extends Controller
         $cambiaCorreo = Str::lower(trim((string) ($datos['correo'] ?? $usuario->correo)))
             !== Str::lower(trim((string) $usuario->correo));
 
+        // Principal: su correo es su identidad, no se cambia.
+        if ($cambiaCorreo && $usuario->esAdministradorPrincipal()) {
+            return $this->rechazar(
+                $request,
+                'El correo de la cuenta del administrador principal no se puede cambiar.'
+            );
+        }
+
         if ($cambiaCorreo) {
             $datos['verificacion_cuenta'] = Usuario::VERIFICACION_PENDIENTE;
         }
@@ -135,6 +143,14 @@ class UsuarioController extends Controller
             (int) $datos['id_estado'] !== (int) $usuario->id_estado;
 
         if ($cambiaRolOEstado) {
+            // Principal: rol y estado no se tocan.
+            if ($usuario->esAdministradorPrincipal()) {
+                return $this->rechazar(
+                    $request,
+                    'La cuenta del administrador principal no se puede desactivar ni cambiar de rol.'
+                );
+            }
+
             if ($usuario->getKey() === $this->usuarioActual()->getKey()) {
                 return $this->rechazar(
                     $request,
@@ -201,7 +217,12 @@ class UsuarioController extends Controller
     ): RedirectResponse | JsonResponse
     {
         if ($usuario->getKey() === $this->usuarioActual()->getKey()) {
-            return $this->rechazar($request, 'No puede eliminar su propio usuario.');
+            return $this->rechazar($request, $usuario->esAdministradorPrincipal() ? 'La cuenta del administrador principal no se puede eliminar.' : 'No puede eliminar su propio usuario.');
+        }
+
+        // Principal: no se elimina (ni siquiera otro administrador).
+        if ($usuario->esAdministradorPrincipal()) {
+            return $this->rechazar($request, 'La cuenta del administrador principal no se puede eliminar.');
         }
 
         if (Usuario::esUltimoAdministrador($usuario->getKey())) {

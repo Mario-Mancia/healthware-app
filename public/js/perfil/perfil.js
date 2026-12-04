@@ -49,6 +49,19 @@
         });
     }
 
+    /* ----- Aceptar los términos de uso (solo con contraseña temporal) ----- */
+    const casillaTerminos = document.getElementById('acepto_terminos');
+
+    if (casillaTerminos) {
+        const botonGuardar = casillaTerminos.closest('form')?.querySelector('button[type="submit"]');
+        const sincronizarTerminos = () => {
+            if (botonGuardar) botonGuardar.disabled = !casillaTerminos.checked;
+        };
+
+        casillaTerminos.addEventListener('change', sincronizarTerminos);
+        sincronizarTerminos();
+    }
+
     /* ----- Mostrar u ocultar la contraseña ----- */
     document.querySelectorAll('[data-ver-contrasenha]').forEach((boton) => {
         boton.addEventListener('click', () => {

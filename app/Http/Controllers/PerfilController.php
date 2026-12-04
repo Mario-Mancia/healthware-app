@@ -146,7 +146,9 @@ class PerfilController extends Controller
             Bitacora::ACTUALIZADO,
             'USUARIOS',
             $usuario->getKey(),
-            'El usuario cambió su contraseña.'
+            $request->boolean('acepto_terminos')
+                ? 'El usuario cambió su contraseña y aceptó los términos de uso del sistema (versión ' . TerminosController::VERSION . ').'
+                : 'El usuario cambió su contraseña.'
         );
 
         return redirect()
