@@ -176,12 +176,13 @@ class Usuario extends Authenticatable
     }
 
     /**
-     * URL pública de la foto de perfil, o null si no tiene.
+     * Dirección de la foto de perfil (la entrega el sistema, no hay enlace público), o null si no tiene.
      */
     public function fotoUrl(): ?string
     {
+        // El parámetro v cambia al subir otra foto, así el navegador no muestra la anterior guardada.
         return $this->foto_perfil
-            ? asset('storage/' . ltrim($this->foto_perfil, '/'))
+            ? route('perfil.foto.ver', ['usuario' => $this->getKey(), 'v' => substr(md5($this->foto_perfil), 0, 8)], false)
             : null;
     }
 

@@ -139,7 +139,7 @@
                             <td class="hw-id">#{{ $item->id }}</td>
                             <td>
                               <div class="hw-identity">
-                                <div class="hw-avatar"><span class="material-symbols-outlined">person</span></div>
+                                <div class="hw-avatar">@if($item->doctor?->usuario?->fotoUrl())<img src="{{ $item->doctor->usuario->fotoUrl() }}" alt="">@else<span class="material-symbols-outlined">person</span>@endif</div>
                                 <div class="hw-identity-data">
                                   <span class="hw-fullname" data-filtro-valor>{{ ($item->doctor?->usuario?->nombres ?? '') . ' ' . ($item->doctor?->usuario?->apellidos ?? '') }}</span>
                                   <span class="hw-identity-caption">{{ \Illuminate\Support\Str::limit((string) ($item->doctor?->especialidad?->especialidad ?? ""), 60) }}</span>

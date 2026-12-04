@@ -40,6 +40,7 @@ class AlmacenArchivos
     public const CATEGORIAS = [
         'anuncios' => 'ANU',
         'tickets' => 'TCK',
+        'perfiles' => 'USR',
     ];
 
     private const ZIP = ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'];
@@ -194,6 +195,28 @@ class AlmacenArchivos
 
         try {
             return Storage::disk(self::DISCO)->download($ruta, $nombreOriginal);
+        } catch (\Throwable $error) {
+            report($error);
+
+            return null;
+        }
+    }
+
+    /**
+     * Respuesta que muestra un archivo dentro del navegador (la foto de perfil, por
+     * ejemplo), o null si no está disponible. El navegador puede guardarlo 24 horas.
+     */
+    public static function mostrar(?string $ruta): ?StreamedResponse
+    {
+        if (!self::existe($ruta)) {
+            return null;
+        }
+
+        try {
+            return Storage::disk(self::DISCO)->response($ruta, null, [
+                'Cache-Control' => 'private, max-age=86400',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
         } catch (\Throwable $error) {
             report($error);
 

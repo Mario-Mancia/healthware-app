@@ -118,9 +118,13 @@
                             <td>
                                 <div class="hw-identity">
                                     <div class="hw-avatar">
+                                        @if($usuario->fotoUrl())
+                                            <img src="{{ $usuario->fotoUrl() }}" alt="">
+                                        @else
                                             <span class="material-symbols-outlined">
                                                 person
                                             </span>
+                                        @endif
                                     </div>
 
                                     <div class="hw-identity-data">

@@ -56,6 +56,10 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 // Verificación del correo de una cuenta nueva: enlace firmado que llega por correo (no requiere sesión)
 Route::get('verificar-cuenta/{usuario}/{huella}', [VerificacionCuentaController::class, 'verificar'])->whereNumber('usuario')->middleware('throttle:20,1')->name('cuenta.verificar');
 
+// FOTO DE PERFIL: imagen privada que entrega el sistema a usuarios con sesión activa.
+// Va fuera del grupo «no-cache» para que el navegador pueda guardarla y no la pida en cada pantalla.
+Route::get('perfil/foto/{usuario}', [PerfilController::class, 'foto'])->whereNumber('usuario')->middleware(['auth', 'rol'])->name('perfil.foto.ver');
+
 // RUTAS PROTEGIDAS
 Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
 

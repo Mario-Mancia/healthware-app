@@ -6,8 +6,11 @@ use App\Http\Requests\ActualizarFotoPerfilRequest;
 use App\Http\Requests\ActualizarPerfilRequest;
 use App\Http\Requests\CambiarContrasenhaRequest;
 use App\Models\Bitacora;
+use App\Models\Usuario;
+use App\Services\AlmacenArchivos;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 use Illuminate\View\View;
 
 class PerfilController extends Controller
@@ -52,7 +55,7 @@ class PerfilController extends Controller
     }
 
     /**
-     * Guarda la foto de perfil en storage/app/public/media/usuarios. El
+     * Guarda la foto de perfil en el almacenamiento privado del sistema (carpeta perfiles). El
      * nombre del archivo lo genera Laravel, nunca el usuario.
      */
     public function actualizarFoto(ActualizarFotoPerfilRequest $request): RedirectResponse
@@ -60,9 +63,12 @@ class PerfilController extends Controller
         $usuario = $this->usuarioActual();
         $anterior = $usuario->foto_perfil;
 
-        $ruta = $request->file('foto')->store('media/usuarios', 'public');
+        // Mismo almacenamiento que el resto del sistema: disco privado, código propio y carpeta por mes.
+        try {
+            $ruta = AlmacenArchivos::guardar('perfiles', (int) $usuario->getKey(), $request->file('foto'))['ruta'];
+        } catch (Throwable $error) {
+            report($error);
 
-        if (!$ruta) {
             return redirect()
                 ->route('perfil')
                 ->with('error', 'No fue posible guardar la foto.');
@@ -71,7 +77,7 @@ class PerfilController extends Controller
         $usuario->update(['foto_perfil' => $ruta]);
 
         if ($anterior) {
-            Storage::disk('public')->delete($anterior);
+            AlmacenArchivos::eliminar($anterior);
         }
 
         Bitacora::registrar(
@@ -94,7 +100,7 @@ class PerfilController extends Controller
         $usuario = $this->usuarioActual();
 
         if ($usuario->foto_perfil) {
-            Storage::disk('public')->delete($usuario->foto_perfil);
+            AlmacenArchivos::eliminar($usuario->foto_perfil);
 
             $usuario->update(['foto_perfil' => null]);
 
@@ -146,5 +152,18 @@ class PerfilController extends Controller
         return redirect()
             ->route('home')
             ->with('success', 'Contraseña actualizada correctamente.');
+    }
+
+    /**
+     * Entrega la foto de perfil de un usuario. La imagen está en almacenamiento privado (no hay
+     * enlace público) y la ve cualquier usuario con sesión activa: es la que acompaña su nombre.
+     */
+    public function foto(Usuario $usuario): StreamedResponse
+    {
+        $respuesta = AlmacenArchivos::mostrar($usuario->foto_perfil);
+
+        abort_if($respuesta === null, 404);
+
+        return $respuesta;
     }
 }
