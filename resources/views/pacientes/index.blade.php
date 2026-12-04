@@ -223,6 +223,11 @@
                                 <input type="text" name="numero_identificacion" id="nuevo_numero_identificacion" class="form-control" placeholder="00000000-0" maxlength="10" inputmode="numeric" pattern="[0-9]{8}-[0-9]" required>
                                 <label for="nuevo_numero_identificacion">DUI</label>
                               </div>
+                            <div class="form-check hw-doc-alterno">
+                              <input type="hidden" name="documento_alterno" value="0">
+                              <input class="form-check-input" type="checkbox" name="documento_alterno" id="nuevo_documento_alterno" value="1" data-documento-alterno>
+                              <label class="form-check-label" for="nuevo_documento_alterno">El paciente no tiene DUI (usar otro documento)</label>
+                            </div>
                             </div>
                             <div class="col-md-6">
                               <div class="form-floating">
@@ -379,6 +384,11 @@
                                 <input type="text" name="numero_identificacion" id="editar_numero_identificacion" class="form-control" placeholder="00000000-0" maxlength="10" inputmode="numeric" pattern="[0-9]{8}-[0-9]" required>
                                 <label for="editar_numero_identificacion">DUI</label>
                               </div>
+                            <div class="form-check hw-doc-alterno">
+                              <input type="hidden" name="documento_alterno" value="0">
+                              <input class="form-check-input" type="checkbox" name="documento_alterno" id="editar_documento_alterno" value="1" data-documento-alterno>
+                              <label class="form-check-label" for="editar_documento_alterno">El paciente no tiene DUI (usar otro documento)</label>
+                            </div>
                             </div>
                             <div class="col-md-6">
                               <div class="form-floating">

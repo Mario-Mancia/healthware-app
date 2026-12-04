@@ -30,7 +30,8 @@ const CONFIG = {
         campos: {
             "nombres": { etiqueta: "Nombres", tipo: "text", requerido: true, max: 100 },
             "apellidos": { etiqueta: "Apellidos", tipo: "text", requerido: true, max: 100 },
-            "numero_identificacion": { etiqueta: "DUI", tipo: "text", requerido: true, max: 10 },
+            "numero_identificacion": { etiqueta: "El documento", tipo: "text", requerido: true, max: 20 },
+            "documento_alterno": { etiqueta: "Otro documento", tipo: "switch", requerido: false },
             "fecha_nacimiento": { etiqueta: "Fecha de nacimiento", tipo: "date", requerido: true },
             "genero": { etiqueta: "Género", tipo: "select", requerido: true },
             "id_tipo_sanguineo": { etiqueta: "Tipo sanguíneo", tipo: "select", requerido: false },

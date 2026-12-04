@@ -28,9 +28,9 @@ const CONFIG = {
             eliminar: "Cita eliminada correctamente."
         },
         campos: {
-            "dui_paciente": { etiqueta: "DUI del paciente", tipo: "text", requerido: true, max: 10 },
+            "dui_paciente": { etiqueta: "DUI del paciente", tipo: "text", requerido: true, max: 20 },
             "id_doctor": { etiqueta: "Doctor", tipo: "select", requerido: true },
-            "fecha_cita": { etiqueta: "Fecha", tipo: "date", requerido: true },
+            "fecha_cita": { etiqueta: "Fecha", tipo: "date", requerido: true, noPasada: true },
             "hora_inicio": { etiqueta: "Hora de inicio", tipo: "time", requerido: true },
             "hora_fin": { etiqueta: "Hora de finalización", tipo: "time", requerido: true, despues: "hora_inicio", estricto: true },
             "estado": { etiqueta: "Estado", tipo: "select", requerido: true },
@@ -167,6 +167,8 @@ const CONFIG = {
                 errores[nombre] = 'Introduce un correo electrónico válido.';
             } else if (c.tipo === 'number' && Number.isNaN(Number(valor))) {
                 errores[nombre] = `${c.etiqueta} debe ser un número válido.`;
+            } else if (c.noPasada && formulario.is(SELECTORES.nuevoFormulario) && valor < new Date().toLocaleDateString('en-CA')) {
+                errores[nombre] = 'No se puede agendar una cita en una fecha anterior a hoy.';
             } else if (c.despues) {
                 const otro = String(obtenerCampo(formulario, c.despues).val() ?? '');
                 if (otro && (c.estricto ? valor <= otro : valor < otro)) {

@@ -40,7 +40,7 @@
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
                         <div class="form-floating">
-                            <input type="text" name="dui" id="aud_dui" class="form-control" placeholder="DUI" maxlength="10" value="{{ $filtros['dui'] ?? '' }}">
+                            <input type="text" name="dui" id="aud_dui" data-hw-formato="documento-libre" class="form-control" placeholder="DUI" maxlength="10" value="{{ $filtros['dui'] ?? '' }}">
                             <label for="aud_dui">DUI del paciente</label>
                         </div>
                     </div>

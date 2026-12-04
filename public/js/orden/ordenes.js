@@ -111,7 +111,7 @@
                 const pie = document.createElement('div');
                 pie.className = 'hw-orden-total';
                 const etiqueta = document.createElement('span');
-                etiqueta.textContent = 'Total estimado (sin impuesto)';
+                etiqueta.textContent = 'Total estimado (IVA incluido)';
                 const monto = document.createElement('span');
                 monto.textContent = dinero(total);
                 pie.append(etiqueta, monto);

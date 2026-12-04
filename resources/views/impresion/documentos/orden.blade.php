@@ -66,7 +66,7 @@
         <p class="imp-nota"><strong>Notas:</strong> {{ $orden->notas }}</p>
     @endif
 
-    <p class="imp-nota">Los montos de esta orden son previos a impuestos y descuentos; la factura los detalla.</p>
+    <p class="imp-nota">Los precios de esta orden incluyen el IVA; si corresponde un descuento, la factura lo detalla.</p>
 
     @include('impresion.partials.pie', ['generado' => $generado])
 @endsection

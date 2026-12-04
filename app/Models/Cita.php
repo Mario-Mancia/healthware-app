@@ -164,6 +164,30 @@ class Cita extends Model
                 );
             }
 
+            // No se pueden programar citas en una fecha u hora que ya pasó. Al editar solo se
+            // revisa si cambian la fecha, la hora o el estado: una cita antigua todavía puede
+            // completarse, cancelarse o marcarse como inasistencia.
+
+            $estadoCita = $datos['estado'] ?? 'programada';
+
+            if (in_array($estadoCita, ['programada', 'reprogramada'], true)) {
+                $actual = $id !== null ? static::find($id) : null;
+
+                $cambio = $actual === null
+                    || $actual->fecha_cita->format('Y-m-d') !== \Carbon\Carbon::parse($fecha)->format('Y-m-d')
+                    || substr((string) $actual->hora_inicio, 0, 5) !== substr((string) $horaInicio, 0, 5)
+                    || !in_array($actual->estado, ['programada', 'reprogramada'], true);
+
+                if ($cambio && \Carbon\Carbon::parse($fecha . ' ' . $horaInicio)->lt(now())) {
+                    $validator->errors()->add(
+                        'fecha_cita',
+                        'No se puede programar una cita en una fecha u hora que ya pasó.'
+                    );
+
+                    return;
+                }
+            }
+
             // Buscar citas que se crucen con el horario solicitado.
             // Las citas canceladas o en las que el paciente no
             // asistió no bloquean el horario.

@@ -72,8 +72,8 @@ class Medicamento extends Model
             'precio' => [
                 'required',
                 'numeric',
-                'min:0',
-                'max:99999999.99',
+                'min:0.01',
+                'max:99999.99',
             ],
         ];
     }

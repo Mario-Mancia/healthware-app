@@ -33,4 +33,8 @@
         <label for="{{ $campoId }}">{{ $etiqueta ?? 'DUI del paciente' }}</label>
     </div>
     <div class="hw-dui-resultado" data-dui-resultado aria-live="polite"></div>
+    <div class="form-check hw-doc-alterno">
+        <input class="form-check-input" type="checkbox" name="documento_alterno" id="{{ $campoId }}_alterno" value="1" data-documento-alterno @checked(old('documento_alterno'))>
+        <label class="form-check-label" for="{{ $campoId }}_alterno">El paciente no tiene DUI (usar otro documento)</label>
+    </div>
 </div>

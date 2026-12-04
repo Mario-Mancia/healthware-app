@@ -418,7 +418,7 @@
                     <h2 class="hw-surface-title">Total acumulado</h2>
                     <p class="hw-surface-description">
                         {{ $activo ? 'Se calcula con el tiempo transcurrido hasta este momento.' : 'Importe final del ingreso.' }}
-                        Al dar el alta se genera una orden pendiente de facturar (más el impuesto al emitir la factura).
+                        Al dar el alta se genera una orden pendiente de facturar (los precios ya incluyen el IVA).
                     </p>
                 </div>
             </div>

@@ -69,12 +69,13 @@
 
         var subtotal = ctx.sumar(s.facturacion_por_dia, function (f) { return f.subtotal; });
         var impuesto = ctx.sumar(s.facturacion_por_dia, function (f) { return f.impuesto; });
+        var totalFacturado = ctx.sumar(s.facturacion_por_dia, function (f) { return f.total_facturado; });
         var notaFact = P.nota(ctx, 'facturado');
         if (notaFact) {
             notaFact.innerHTML =
-                '<span>Subtotal: <strong>' + U.dinero(subtotal) + '</strong></span>' +
-                '<span>Impuesto: <strong>' + U.dinero(impuesto) + '</strong></span>' +
-                '<span>Total facturado: <strong>' + U.dinero(subtotal + impuesto) + '</strong></span>';
+                '<span>Subtotal (IVA incluido): <strong>' + U.dinero(subtotal) + '</strong></span>' +
+                '<span>Total facturado: <strong>' + U.dinero(totalFacturado) + '</strong></span>' +
+                '<span>IVA incluido: <strong>' + U.dinero(impuesto) + '</strong></span>';
         }
 
         P.graficoMetodosPago(ctx);

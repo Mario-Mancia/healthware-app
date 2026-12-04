@@ -396,6 +396,10 @@
                                     <div class="invalid-feedback d-block">{{ $e('modalEmergencia', 'dui_paciente') }}</div>
                                 @endif
                                 <div class="hw-field-hint">En una emergencia puede registrar a un paciente que aún no atiende.</div>
+                                <div class="form-check hw-doc-alterno">
+                                    <input class="form-check-input" type="checkbox" name="documento_alterno" id="emergencia_alterno" value="1" data-documento-alterno @checked(old('_modal') === 'modalEmergencia' && old('documento_alterno')) @disabled($desconocido)>
+                                    <label class="form-check-label" for="emergencia_alterno">El paciente no tiene DUI (usar otro documento)</label>
+                                </div>
                             </div>
 
                             @if($esMedico)

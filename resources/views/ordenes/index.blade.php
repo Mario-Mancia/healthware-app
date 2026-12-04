@@ -293,10 +293,10 @@
                             </button>
                         </div>
                         <div class="hw-orden-total">
-                            <span>Total estimado (sin impuesto)</span>
+                            <span>Total estimado (IVA incluido)</span>
                             <span data-orden-total>$0.00</span>
                         </div>
-                        <p class="hw-field-hint mt-2">El precio de cada servicio sale del catálogo. El contador aplica el descuento y el impuesto al facturar.</p>
+                        <p class="hw-field-hint mt-2">El precio de cada servicio sale del catálogo e incluye el IVA. El contador aplica el descuento, si corresponde, al facturar.</p>
                     </div>
                     <div class="hw-modal-footer">
                         <button type="button" class="btn btn-tonal" data-bs-dismiss="modal">Cancelar</button>

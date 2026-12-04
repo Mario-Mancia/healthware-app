@@ -26,6 +26,17 @@ class LoginController extends Controller
     }
 
     /**
+     * Cookie del «Recordarme»: guarda solo el correo (nunca la contraseña), cifrada por Laravel,
+     * durante 30 días. Si la casilla no está marcada, se borra la que hubiera.
+     */
+    private function cookieCorreoRecordado(Request $request, string $correo): \Symfony\Component\HttpFoundation\Cookie
+    {
+        return $request->boolean('recordar')
+            ? cookie('hw_correo_recordado', $correo, 60 * 24 * 30)
+            : cookie()->forget('hw_correo_recordado');
+    }
+
+    /**
      * Procesa el inicio de sesión.
      */
     public function login(LoginRequest $request): RedirectResponse
@@ -108,6 +119,7 @@ class LoginController extends Controller
 
             return redirect()
                 ->intended($this->rutaInicio($usuario))
+                ->withCookie($this->cookieCorreoRecordado($request, $correo))
                 ->with(
                     'success',
                     'Bienvenido de nuevo, ' . $usuario->nombres

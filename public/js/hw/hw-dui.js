@@ -15,6 +15,12 @@
     'use strict';
 
     const PATRON = /^\d{8}-\d$/;
+
+    /* Con la casilla «el paciente no tiene DUI» se busca por cualquier documento. */
+    const esAlterno = (entrada) => {
+        const casilla = entrada.closest('[data-hw-dui]')?.querySelector('[data-documento-alterno]');
+        return !!(casilla && casilla.checked);
+    };
     const RETRASO = 300;
     const controladores = new WeakMap();
     const temporizadores = new WeakMap();
@@ -104,8 +110,8 @@
             return;
         }
 
-        if (!PATRON.test(dui)) {
-            mostrar(contenedor, 'formato', 'El DUI debe tener el formato 00000000-0.');
+        if (!esAlterno(entrada) && !PATRON.test(dui)) {
+            mostrar(contenedor, null); // el aviso del formato lo muestra hw-formato.js
             return;
         }
 
@@ -155,13 +161,23 @@
         entrada.dataset.duiListo = '1';
 
         entrada.addEventListener('input', () => {
-            const formateado = formatear(entrada.value);
+            const formateado = esAlterno(entrada) ? entrada.value : formatear(entrada.value);
             if (formateado !== entrada.value) entrada.value = formateado;
             entrada.dataset.duiConsultado = '';
             programar(contenedor);
         });
 
         entrada.addEventListener('blur', () => consultar(contenedor));
+
+        const alterno = contenedor.querySelector('[data-documento-alterno]');
+        if (alterno) {
+            alterno.addEventListener('change', () => {
+                entrada.dataset.duiConsultado = '';
+                mostrar(contenedor, null);
+                notificar(contenedor, null);
+                if (entrada.value.trim() !== '') programar(contenedor);
+            });
+        }
 
         const formulario = entrada.closest('form');
         if (formulario) {
@@ -183,7 +199,7 @@
         document.querySelectorAll('[data-hw-dui]').forEach((contenedor) => {
             iniciar(contenedor);
             const entrada = contenedor.querySelector('[data-dui-paciente]');
-            if (entrada && PATRON.test(entrada.value.trim()) && entrada.dataset.duiConsultado !== entrada.value.trim()) {
+            if (entrada && (esAlterno(entrada) ? entrada.value.trim() !== '' : PATRON.test(entrada.value.trim())) && entrada.dataset.duiConsultado !== entrada.value.trim()) {
                 consultar(contenedor);
             }
         });

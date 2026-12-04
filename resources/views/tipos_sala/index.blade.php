@@ -315,7 +315,7 @@
                         <div class="hw-detail-item"><dt>Tipo de sala</dt><dd data-ver="nombre">—</dd></div>
                         <div class="hw-detail-item is-wide"><dt>Descripción</dt><dd data-ver="descripcion">—</dd></div>
                         <div class="hw-detail-item"><dt>Servicio de tarifa</dt><dd data-ver="servicio.servicio">—</dd></div>
-                        <div class="hw-detail-item"><dt>Tarifa por día (USD)</dt><dd data-ver="servicio.precio" data-formato="dinero">—</dd></div>
+                        <div class="hw-detail-item"><dt>Tarifa por día (USD, IVA incluido)</dt><dd data-ver="servicio.precio" data-formato="dinero">—</dd></div>
                         <div class="hw-detail-item"><dt>Sala de emergencias</dt><dd data-ver="es_emergencia" data-formato="bool">—</dd></div>
                     </dl>
                 </div>

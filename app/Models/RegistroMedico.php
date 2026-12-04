@@ -131,55 +131,53 @@ class RegistroMedico extends Model
             'signos_vitales.peso' => [
                 'nullable',
                 'numeric',
-                'gt:0',
-                'max:999.99',
+                'between:0.5,400',
             ],
 
             'signos_vitales.altura' => [
                 'nullable',
                 'numeric',
-                'gt:0',
-                'max:999.99',
+                'between:20,250',
             ],
 
             'signos_vitales.temperatura' => [
                 'nullable',
                 'numeric',
-                'between:20,50',
+                'between:30,45',
             ],
 
             'signos_vitales.frecuencia_cardiaca' => [
                 'nullable',
                 'integer',
-                'min:1',
-                'max:65535',
+                'between:20,300',
             ],
 
             'signos_vitales.frecuencia_respiratoria' => [
                 'nullable',
                 'integer',
-                'min:1',
-                'max:65535',
+                'between:4,80',
             ],
 
             'signos_vitales.saturacion_oxigeno' => [
                 'nullable',
                 'numeric',
-                'between:0,100',
+                'between:50,100',
             ],
 
+            // La presión arterial se registra completa: sistólica y diastólica, esta última menor.
             'signos_vitales.presion_sistolica' => [
                 'nullable',
                 'integer',
-                'min:1',
-                'max:65535',
+                'between:40,300',
+                'required_with:signos_vitales.presion_diastolica',
             ],
 
             'signos_vitales.presion_diastolica' => [
                 'nullable',
                 'integer',
-                'min:1',
-                'max:65535',
+                'between:20,200',
+                'required_with:signos_vitales.presion_sistolica',
+                'lt:signos_vitales.presion_sistolica',
             ],
         ];
     }

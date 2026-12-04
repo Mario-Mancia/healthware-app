@@ -29,3 +29,15 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     });
 });
+
+/* Con un correo recordado, el cursor pasa directo a la contraseña. */
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+
+    const correo = document.getElementById('email');
+    const clave = document.getElementById('password');
+
+    if (correo && clave && correo.value.trim() !== '') {
+        clave.focus();
+    }
+});

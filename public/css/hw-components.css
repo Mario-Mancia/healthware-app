@@ -22,6 +22,11 @@
 .hw-stat > .material-symbols-outlined { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; color: var(--md-sys-color-on-secondary-container); background: var(--md-sys-color-secondary-container); border-radius: var(--md-sys-shape-lg); font-size: 1.5rem; }
 .hw-stat strong { display: block; font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hw-stat span:not(.material-symbols-outlined) { color: var(--md-sys-color-on-surface-variant); font-size: 0.78rem; }
+.hw-stat-link { text-decoration: none; color: inherit; transition: background-color var(--md-sys-motion-duration-short); }
+.hw-stat-link:hover { color: inherit; background-color: var(--md-sys-color-surface-container); }
+.hw-stat-link > div { flex: 1; min-width: 0; }
+.hw-stat-link > .material-symbols-outlined:first-child { color: var(--md-sys-color-on-error-container); background: var(--md-sys-color-error-container); }
+.hw-stat-link > .hw-stat-flecha { width: auto; height: auto; color: var(--md-sys-color-on-surface-variant); background: none; }
 
 /* Superficie */
 .hw-surface { min-width: 0; overflow: hidden; background-color: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-xl); box-shadow: var(--md-sys-elevation-1); }
@@ -201,6 +206,17 @@ table.dataTable.hw-data-table > thead .sorting::before, table.dataTable.hw-data-
 @media (max-width: 1199.98px) { .hw-week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 575.98px) { .hw-week { grid-template-columns: 1fr 1fr; } }
 
+/* Vista semanal con selector de médico (vacía hasta elegir uno) */
+.hw-week-panel { display: flex; flex-direction: column; gap: 0.9rem; }
+.hw-week-panel .hw-week { padding: 0; }
+.hw-week-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; }
+.hw-week-select { flex: 1 1 18rem; max-width: 28rem; }
+.hw-week-hint { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.82rem; }
+.hw-week-placeholder { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 1.75rem 1rem; color: var(--md-sys-color-on-surface-variant); background-color: var(--md-sys-color-surface-container-low); border: 1px dashed var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-lg); text-align: center; }
+.hw-week-placeholder .material-symbols-outlined { font-size: 2rem; opacity: 0.7; }
+.hw-week-placeholder p { margin: 0; font-size: 0.86rem; }
+.hw-week[hidden], .hw-week-slot[hidden], .hw-week-empty[hidden], .hw-week-placeholder[hidden] { display: none !important; }
+
 .hw-server-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto; align-items: center; gap: 0.75rem; padding: 0 1.75rem 1.1rem; }
 @media (max-width: 991.98px) { .hw-server-filters { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 575.98px) { .hw-server-filters { grid-template-columns: 1fr; } }
@@ -242,8 +258,11 @@ table.dataTable.hw-data-table > thead .sorting::before, table.dataTable.hw-data-
 .hw-document-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
 @media print {
+    /* Margen de página 0: así el navegador no imprime URL, fecha ni título. El espacio lo da el relleno. */
+    @page { size: A4 portrait; margin: 0; }
     .app-topbar, .app-sidebar, .app-sidebar-backdrop, .hw-header, .hw-document-actions, .hw-toast-container { display: none !important; }
-    .app-screen { margin: 0 !important; padding: 0 !important; }
+    .app-screen { margin: 0 !important; padding: 12mm !important; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .app-screen:has(.hw-modo-pdf), .app-screen:has(.hw-modo-doc) { padding: 0 !important; }
     .hw-document { border: 0; box-shadow: none; max-width: none; padding: 0; }
 }
 
@@ -260,3 +279,9 @@ table.dataTable.hw-data-table > thead .sorting::before, table.dataTable.hw-data-
 .hw-quick-card:hover { color: var(--md-sys-color-on-surface); transform: translateY(-3px); box-shadow: var(--md-sys-elevation-3); border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, var(--md-sys-color-outline-variant)); }
 .hw-quick-card > .material-symbols-outlined { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; color: var(--md-sys-color-on-secondary-container); background: var(--md-sys-color-secondary-container); border-radius: var(--md-sys-shape-md); font-size: 1.5rem; }
 .hw-quick-card span.hw-quick-text { font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
+
+
+/* Formato y validación de campos (public/js/hw/hw-formato.js) */
+.form-floating > .form-control[data-hw-listo]:focus::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: 0.7; }
+.hw-doc-alterno { margin-top: 0.45rem; font-size: 0.8rem; }
+.hw-doc-alterno .form-check-label { color: var(--md-sys-color-on-surface-variant); }

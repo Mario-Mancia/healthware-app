@@ -246,50 +246,50 @@
                           <div class="row g-3">
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[peso]" id="nuevo_signos_vitales_peso_" class="form-control" placeholder="Peso">
-                                <label for="nuevo_signos_vitales_peso_">Peso</label>
+                                <input type="number" name="signos_vitales[peso]" id="nuevo_signos_vitales_peso_" class="form-control" placeholder="Peso (kg)" step="0.01" min="0">
+                                <label for="nuevo_signos_vitales_peso_">Peso (kg)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[altura]" id="nuevo_signos_vitales_altura_" class="form-control" placeholder="Altura">
-                                <label for="nuevo_signos_vitales_altura_">Altura</label>
+                                <input type="number" name="signos_vitales[altura]" id="nuevo_signos_vitales_altura_" class="form-control" placeholder="Altura (cm)" step="0.01" min="0">
+                                <label for="nuevo_signos_vitales_altura_">Altura (cm)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[temperatura]" id="nuevo_signos_vitales_temperatura_" class="form-control" placeholder="Temperatura">
-                                <label for="nuevo_signos_vitales_temperatura_">Temperatura</label>
+                                <input type="number" name="signos_vitales[temperatura]" id="nuevo_signos_vitales_temperatura_" class="form-control" placeholder="Temperatura (°C)" step="0.1" min="0">
+                                <label for="nuevo_signos_vitales_temperatura_">Temperatura (°C)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[saturacion_oxigeno]" id="nuevo_signos_vitales_saturacion_oxigeno_" class="form-control" placeholder="Saturación O₂">
-                                <label for="nuevo_signos_vitales_saturacion_oxigeno_">Saturación O₂</label>
+                                <input type="number" name="signos_vitales[saturacion_oxigeno]" id="nuevo_signos_vitales_saturacion_oxigeno_" class="form-control" placeholder="Saturación O₂ (%)" step="0.01" min="0">
+                                <label for="nuevo_signos_vitales_saturacion_oxigeno_">Saturación O₂ (%)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[frecuencia_cardiaca]" id="nuevo_signos_vitales_frecuencia_cardiaca_" class="form-control" placeholder="Frec. cardíaca">
-                                <label for="nuevo_signos_vitales_frecuencia_cardiaca_">Frec. cardíaca</label>
+                                <input type="number" name="signos_vitales[frecuencia_cardiaca]" id="nuevo_signos_vitales_frecuencia_cardiaca_" class="form-control" placeholder="Frec. cardíaca (lpm)" step="1" min="0">
+                                <label for="nuevo_signos_vitales_frecuencia_cardiaca_">Frec. cardíaca (lpm)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[frecuencia_respiratoria]" id="nuevo_signos_vitales_frecuencia_respiratoria_" class="form-control" placeholder="Frec. respiratoria">
-                                <label for="nuevo_signos_vitales_frecuencia_respiratoria_">Frec. respiratoria</label>
+                                <input type="number" name="signos_vitales[frecuencia_respiratoria]" id="nuevo_signos_vitales_frecuencia_respiratoria_" class="form-control" placeholder="Frec. respiratoria (rpm)" step="1" min="0">
+                                <label for="nuevo_signos_vitales_frecuencia_respiratoria_">Frec. respiratoria (rpm)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[presion_sistolica]" id="nuevo_signos_vitales_presion_sistolica_" class="form-control" placeholder="Presión sistólica">
-                                <label for="nuevo_signos_vitales_presion_sistolica_">Presión sistólica</label>
+                                <input type="number" name="signos_vitales[presion_sistolica]" id="nuevo_signos_vitales_presion_sistolica_" class="form-control" placeholder="Presión sistólica (mmHg)" step="1" min="0">
+                                <label for="nuevo_signos_vitales_presion_sistolica_">Presión sistólica (mmHg)</label>
                               </div>
                             </div>
                             <div class="col-md-3">
                               <div class="form-floating">
-                                <input type="number" name="signos_vitales[presion_diastolica]" id="nuevo_signos_vitales_presion_diastolica_" class="form-control" placeholder="Presión diastólica">
-                                <label for="nuevo_signos_vitales_presion_diastolica_">Presión diastólica</label>
+                                <input type="number" name="signos_vitales[presion_diastolica]" id="nuevo_signos_vitales_presion_diastolica_" class="form-control" placeholder="Presión diastólica (mmHg)" step="1" min="0">
+                                <label for="nuevo_signos_vitales_presion_diastolica_">Presión diastólica (mmHg)</label>
                               </div>
                             </div>
                           </div>
@@ -338,13 +338,13 @@
                         <div class="hw-detail-item is-wide"><dt>Motivo de consulta</dt><dd data-ver="motivo_consulta">—</dd></div>
                         <div class="hw-detail-item is-wide"><dt>Notas clínicas</dt><dd data-ver="notas_clinicas">—</dd></div>
                         <div class="hw-detail-item is-wide"><dt>Observaciones</dt><dd data-ver="observaciones">—</dd></div>
-                        <div class="hw-detail-item"><dt>Peso</dt><dd data-ver="signos_vitales.peso">—</dd></div>
-                        <div class="hw-detail-item"><dt>Altura</dt><dd data-ver="signos_vitales.altura">—</dd></div>
-                        <div class="hw-detail-item"><dt>Temperatura</dt><dd data-ver="signos_vitales.temperatura">—</dd></div>
-                        <div class="hw-detail-item"><dt>Saturación O₂</dt><dd data-ver="signos_vitales.saturacion_oxigeno">—</dd></div>
-                        <div class="hw-detail-item"><dt>Frecuencia cardíaca</dt><dd data-ver="signos_vitales.frecuencia_cardiaca">—</dd></div>
-                        <div class="hw-detail-item"><dt>Frecuencia respiratoria</dt><dd data-ver="signos_vitales.frecuencia_respiratoria">—</dd></div>
-                        <div class="hw-detail-item"><dt>Presión</dt><dd data-ver="signos_vitales.presion_sistolica+signos_vitales.presion_diastolica">—</dd></div>
+                        <div class="hw-detail-item"><dt>Peso</dt><dd data-ver="signos_vitales.peso" data-unidad="kg">—</dd></div>
+                        <div class="hw-detail-item"><dt>Altura</dt><dd data-ver="signos_vitales.altura" data-unidad="cm">—</dd></div>
+                        <div class="hw-detail-item"><dt>Temperatura</dt><dd data-ver="signos_vitales.temperatura" data-unidad="°C">—</dd></div>
+                        <div class="hw-detail-item"><dt>Saturación O₂</dt><dd data-ver="signos_vitales.saturacion_oxigeno" data-unidad="%">—</dd></div>
+                        <div class="hw-detail-item"><dt>Frecuencia cardíaca</dt><dd data-ver="signos_vitales.frecuencia_cardiaca" data-unidad="lpm">—</dd></div>
+                        <div class="hw-detail-item"><dt>Frecuencia respiratoria</dt><dd data-ver="signos_vitales.frecuencia_respiratoria" data-unidad="rpm">—</dd></div>
+                        <div class="hw-detail-item"><dt>Presión</dt><dd data-ver="signos_vitales.presion_sistolica+signos_vitales.presion_diastolica" data-separador="/" data-unidad="mmHg">—</dd></div>
                     </dl>
                 </div>
 

@@ -69,8 +69,8 @@ class InsertarUsuarioRequest extends FormRequest
             'telefono.max' => 'El teléfono no debe exceder los 25 caracteres.',
 
             'salario.numeric' => 'El salario debe ser un número.',
-            'salario.min' => 'El salario no puede ser negativo.',
-            'salario.max' => 'El salario no debe exceder 99,999,999.99.',
+            'salario.min' => 'El salario debe ser mayor que cero.',
+            'salario.max' => 'El salario no puede superar $99,999.99.',
         ];
     }
 
@@ -137,7 +137,8 @@ class InsertarUsuarioRequest extends FormRequest
             'doctor.numero_licencia.unique' => 'Este número de licencia ya está registrado.',
             'doctor.fecha_nacimiento.required' => 'La fecha de nacimiento del médico es obligatoria.',
             'doctor.fecha_nacimiento.date' => 'La fecha de nacimiento no es válida.',
-            'doctor.fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
+            'doctor.fecha_nacimiento.before_or_equal' => 'El médico debe tener al menos 21 años.',
+            'doctor.fecha_nacimiento.after_or_equal' => 'La fecha de nacimiento no es realista: el médico no puede tener más de 90 años.',
             'doctor.sexo.required' => 'El sexo del médico es obligatorio.',
             'doctor.sexo.in' => 'El sexo seleccionado no es válido.',
             'doctor.descripcion_profesional.string' => 'La descripción profesional debe ser texto.',

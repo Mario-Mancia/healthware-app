@@ -241,7 +241,7 @@
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <input type="number" name="descuento" id="fac_descuento" class="form-control" placeholder="Descuento"
-                                           min="0" step="0.01" value="{{ old('descuento') }}">
+                                           min="0" step="0.01" value="{{ old('descuento', 0) }}">
                                     <label for="fac_descuento">Descuento (USD, opcional)</label>
                                 </div>
                             </div>
@@ -253,12 +253,12 @@
                             </div>
                         </div>
                         <div class="hw-invoice-summary mt-3">
-                            <div><span>Subtotal</span><span data-prev-subtotal>$0.00</span></div>
+                            <div><span>Subtotal (IVA incluido)</span><span data-prev-subtotal>$0.00</span></div>
                             <div><span>Descuento</span><span data-prev-descuento>-$0.00</span></div>
-                            <div><span>Impuesto ({{ rtrim(rtrim(number_format($tasaImpuesto * 100, 2), '0'), '.') }} %)</span><span data-prev-impuesto>$0.00</span></div>
-                            <div><span>Total</span><span data-prev-total>$0.00</span></div>
+                            <div><span>Total a pagar</span><span data-prev-total>$0.00</span></div>
+                            <div><span>IVA incluido ({{ rtrim(rtrim(number_format($tasaImpuesto * 100, 2), '0'), '.') }} %)</span><span data-prev-impuesto>$0.00</span></div>
                         </div>
-                        <p class="hw-field-hint mt-2">Los totales definitivos los calcula el sistema al emitir la factura.</p>
+                        <p class="hw-field-hint mt-2">Los precios ya incluyen el IVA. Los totales definitivos los calcula el sistema al emitir la factura.</p>
                     </div>
                     <div class="hw-modal-footer">
                         <button type="button" class="btn btn-tonal" data-bs-dismiss="modal">Cancelar</button>

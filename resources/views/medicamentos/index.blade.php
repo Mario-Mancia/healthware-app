@@ -223,7 +223,7 @@
                             <div class="col-md-6">
                               <div class="form-floating">
                                 <input type="number" name="precio" id="nuevo_precio" class="form-control" placeholder="Precio" min="0" step="0.01" required>
-                                <label for="nuevo_precio">Precio por unidad (USD)</label>
+                                <label for="nuevo_precio">Precio por unidad (USD, IVA incluido)</label>
                               </div>
                               <div class="hw-field-hint">Se cobra cuando el medicamento se usa en un ingreso.</div>
                             </div>
@@ -325,7 +325,7 @@
                             <div class="col-md-6">
                               <div class="form-floating">
                                 <input type="number" name="precio" id="editar_precio" class="form-control" placeholder="Precio" min="0" step="0.01" required>
-                                <label for="editar_precio">Precio por unidad (USD)</label>
+                                <label for="editar_precio">Precio por unidad (USD, IVA incluido)</label>
                               </div>
                               <div class="hw-field-hint">Se cobra cuando el medicamento se usa en un ingreso.</div>
                             </div>
@@ -380,7 +380,7 @@
                         <div class="hw-detail-item"><dt>Principio activo</dt><dd data-ver="principio_activo">—</dd></div>
                         <div class="hw-detail-item"><dt>Presentación</dt><dd data-ver="presentacion">—</dd></div>
                         <div class="hw-detail-item"><dt>Concentración</dt><dd data-ver="concentracion">—</dd></div>
-                        <div class="hw-detail-item"><dt>Precio por unidad (USD)</dt><dd data-ver="precio">—</dd></div>
+                        <div class="hw-detail-item"><dt>Precio por unidad (USD, IVA incluido)</dt><dd data-ver="precio">—</dd></div>
                         <div class="hw-detail-item is-wide"><dt>Descripción</dt><dd data-ver="descripcion">—</dd></div>
                     </dl>
                 </div>

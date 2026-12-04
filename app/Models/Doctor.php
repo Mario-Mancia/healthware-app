@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 class Doctor extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\ValidaFormatos;
 
     protected $table = 'doctores';
 
@@ -99,6 +99,7 @@ class Doctor extends Model
                 'required',
                 'string',
                 'max:10',
+                static::reglaDui('El DUI'),
                 Rule::unique('doctores', 'dui')->ignore($id),
             ],
 
@@ -106,13 +107,15 @@ class Doctor extends Model
                 'required',
                 'string',
                 'max:50',
+                static::reglaLicencia(),
                 Rule::unique('doctores', 'numero_licencia')->ignore($id),
             ],
 
             'fecha_nacimiento' => [
                 'required',
                 'date',
-                'before_or_equal:today',
+                'before_or_equal:' . now()->subYears(21)->toDateString(),
+                'after_or_equal:' . now()->subYears(90)->toDateString(),
             ],
 
             'sexo' => [
@@ -149,6 +152,32 @@ class Doctor extends Model
             $datos,
             static::validaciones($id)
         )->validate();
+    }
+
+    /**
+     * Indica si un DUI ya pertenece a otro doctor. Al editar se ignora el
+     * propio registro (por id de doctor o por id de su usuario).
+     */
+    public static function existeDui(string $valor, ?int $ignorarId = null, ?int $ignorarUsuario = null): bool
+    {
+        return static::existeValor('dui', $valor, $ignorarId, $ignorarUsuario);
+    }
+
+    /**
+     * Indica si un número de licencia ya pertenece a otro doctor.
+     */
+    public static function existeLicencia(string $valor, ?int $ignorarId = null, ?int $ignorarUsuario = null): bool
+    {
+        return static::existeValor('numero_licencia', $valor, $ignorarId, $ignorarUsuario);
+    }
+
+    private static function existeValor(string $columna, string $valor, ?int $ignorarId, ?int $ignorarUsuario): bool
+    {
+        return static::withoutGlobalScopes()
+            ->where($columna, $valor)
+            ->when($ignorarId, fn ($consulta) => $consulta->whereKeyNot($ignorarId))
+            ->when($ignorarUsuario, fn ($consulta) => $consulta->where('usuario_id', '!=', $ignorarUsuario))
+            ->exists();
     }
 
     /*

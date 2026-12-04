@@ -42,9 +42,9 @@ class InsertarIngresoServicioRequest extends FormRequest
             'id_servicio.exists' => 'El servicio seleccionado no existe.',
             'descripcion.string' => 'La descripción debe ser texto.',
             'descripcion.max' => 'La descripción no debe exceder los 255 caracteres.',
-            'cantidad.numeric' => 'La cantidad debe ser un número.',
-            'cantidad.gt' => 'La cantidad debe ser mayor que cero.',
-            'cantidad.max' => 'La cantidad es demasiado grande.',
+            'cantidad.integer' => 'La cantidad debe ser un número entero.',
+            'cantidad.min' => 'La cantidad mínima es 1.',
+            'cantidad.max' => 'La cantidad máxima es 999.',
             'fecha_servicio.date' => 'La fecha del servicio no es válida.',
             'fecha_servicio.before_or_equal' => 'La fecha del servicio no puede ser futura.',
         ];

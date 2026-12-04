@@ -38,8 +38,8 @@ class InsertarServicioRequest extends FormRequest
             'descripcion.max' => 'La descripción no debe exceder los 250 caracteres.',
             'precio.required' => 'El precio es obligatorio.',
             'precio.numeric' => 'El precio debe ser un número.',
-            'precio.min' => 'El precio no puede ser negativo.',
-            'precio.max' => 'El precio es demasiado grande.',
+            'precio.min' => 'El precio debe ser mayor que cero.',
+            'precio.max' => 'El precio no puede superar $99,999.99.',
         ];
     }
 }

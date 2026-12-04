@@ -33,6 +33,7 @@ use App\Http\Controllers\RolController;
 use App\Http\Controllers\ServicioController;
 use App\Http\Controllers\TipoSanguineoController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\ValidacionController;
 use App\Http\Controllers\AccesoExcepcionalController;
 use App\Http\Controllers\AuditoriaExpedienteController;
 use App\Http\Controllers\ReferenciaMedicaController;
@@ -70,6 +71,9 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
 
         // Exportación de listados a CSV (cada rol exporta solo lo que ya ve; ver ExportacionCsv)
         Route::get('exportar/{modulo}/csv', [ExportacionController::class, 'csv'])->name('exportar.csv');
+
+        // Verificación en vivo de valores únicos (DUI, licencia, correo): solo lectura, cada campo con sus roles
+        Route::get('validar/unico', [ValidacionController::class, 'unico'])->middleware('throttle:90,1')->name('validar.unico');
 
         // Documentos imprimibles (cada rol imprime solo lo que ya puede consultar; ver DocumentoController)
         Route::get('imprimir/{documento}/{id}', [DocumentoController::class, 'imprimir'])->whereNumber('id')->whereIn('documento', ['factura', 'orden', 'pago', 'receta', 'hoja_alta', 'referencia', 'constancia_cita'])->name('documentos.imprimir');

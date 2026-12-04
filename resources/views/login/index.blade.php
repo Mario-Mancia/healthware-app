@@ -117,6 +117,7 @@
                                 class="form-control"
                                 id="email"
                                 name="correo"
+                                value="{{ request()->cookie('hw_correo_recordado') }}"
                                 placeholder="correo@institucion.com"
                                 autocomplete="username"
                                 required
@@ -172,6 +173,9 @@
                                 <input
                                     class="form-check-input"
                                     type="checkbox"
+                                    name="recordar"
+                                    value="1"
+                                    {{ request()->cookie('hw_correo_recordado') ? 'checked' : '' }}
                                     id="rememberMe">
 
                                 <label
@@ -184,9 +188,9 @@
 
                             </div>
 
-                            <a href="#" class="login-forgot-link">
-                                ¿Olvidaste tu contraseña?
-                            </a>
+                            <span class="login-forgot-note">
+                                ¿Olvidaste tu contraseña? Ponte en contacto con un administrador.
+                            </span>
 
                         </div>
 

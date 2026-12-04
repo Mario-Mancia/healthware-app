@@ -59,12 +59,12 @@ class InsertarEmergenciaRequest extends SolicitudConPaciente
             $reglas['id_paciente'] = ['nullable'];
 
             $reglas += [
-                'nombres' => ['nullable', 'string', 'max:100'],
-                'apellidos' => ['nullable', 'string', 'max:100'],
+                'nombres' => ['nullable', 'string', 'max:100', \App\Models\Paciente::reglaNombrePersona('Los nombres')],
+                'apellidos' => ['nullable', 'string', 'max:100', \App\Models\Paciente::reglaNombrePersona('Los apellidos')],
                 'genero' => ['required', Rule::in(['Masculino', 'Femenino'])],
                 'edad_aproximada' => ['required', 'integer', 'min:0', 'max:120'],
-                'nombre_contacto_emergencia' => ['nullable', 'string', 'max:150'],
-                'telefono_contacto_emergencia' => ['nullable', 'string', 'max:25'],
+                'nombre_contacto_emergencia' => ['nullable', 'string', 'max:150', \App\Models\Paciente::reglaNombrePersona('El nombre del contacto')],
+                'telefono_contacto_emergencia' => ['nullable', 'string', 'max:25', \App\Models\Paciente::reglaTelefono('El teléfono del contacto')],
             ];
         }
 

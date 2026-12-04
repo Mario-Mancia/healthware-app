@@ -251,7 +251,7 @@ const Usuarios = (() => {
         const telefono = normalizarTelefono(valor);
 
         return telefono
-            ? `${CONFIGURACION.prefijoTelefono} ${telefono}`
+            ? `${CONFIGURACION.prefijoTelefono} ${telefono.slice(0, 4)}-${telefono.slice(4)}`
             : '';
     }
 
@@ -630,7 +630,7 @@ const Usuarios = (() => {
                     .val(usuario.correo ?? '');
 
                 formulario.find('[name="telefono"]')
-                    .val(normalizarTelefono(usuario.telefono));
+                    .val(obtenerTelefonoCompleto(usuario.telefono));
 
                 formulario.find('[name="salario"]')
                     .val(usuario.salario ?? '');

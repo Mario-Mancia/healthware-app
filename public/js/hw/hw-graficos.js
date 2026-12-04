@@ -435,7 +435,7 @@
         });
         var formato = opciones.formato || formatoPorDefecto;
 
-        if (!items.length || !items.some(function (it) { return it.valor > 0; })) {
+        if (!items.length || (!opciones.mostrarCeros && !items.some(function (it) { return it.valor > 0; }))) {
             vacio(el, opciones.vacio);
             el.__hwg = { dibujo: dibujarBarrasH, opciones: opciones, ancho: el.clientWidth || 0 };
             return;

@@ -104,8 +104,8 @@ class Pago extends Model
                 'required_if:metodo_pago,efectivo',
                 'nullable',
                 'numeric',
-                'min:0',
-                'max:99999999.99',
+                'gt:0',
+                'max:9999999.99',
             ],
 
             'numero_tarjeta' => [
@@ -127,7 +127,7 @@ class Pago extends Model
                 'required_if:metodo_pago,tarjeta',
                 'nullable',
                 'integer',
-                'between:0,2100',
+                'between:2000,2100',
             ],
 
             'cvv' => [

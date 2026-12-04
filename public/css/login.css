@@ -46,6 +46,8 @@
 .login-password-toggle:hover { color: var(--md-sys-color-primary); background-color: var(--md-sys-state-hover); }
 .login-extra-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; font-size: 0.88rem; }
 .login-forgot-link { font-weight: 500; }
+.login-forgot-note { flex: 1 1 14rem; color: var(--md-sys-color-on-surface-variant); font-size: 0.82rem; text-align: right; }
+@media (max-width: 575.98px) { .login-forgot-note { text-align: left; } }
 .login-submit { width: 100%; min-height: 50px; font-size: 0.95rem; }
 .login-security-note { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; color: var(--md-sys-color-on-surface-variant); font-size: 0.78rem; }
 .login-security-note .material-symbols-outlined { font-size: 1.1rem; color: var(--md-sys-color-primary); }

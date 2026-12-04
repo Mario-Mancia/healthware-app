@@ -219,7 +219,7 @@
                           <div class="row g-3">
                             <div class="col-md-4">
                               <div class="form-floating">
-                                <input type="date" name="fecha_cita" id="nuevo_fecha_cita" class="form-control" placeholder="Fecha" required>
+                                <input type="date" name="fecha_cita" id="nuevo_fecha_cita" class="form-control" placeholder="Fecha" min="{{ now()->toDateString() }}" required>
                                 <label for="nuevo_fecha_cita">Fecha</label>
                               </div>
                             </div>

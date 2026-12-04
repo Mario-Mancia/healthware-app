@@ -21,7 +21,7 @@ const CONFIG = {
             eliminar: "Registro médico eliminado correctamente."
         },
         campos: {
-            "dui_paciente": { etiqueta: "DUI del paciente", tipo: "text", requerido: true, max: 10 },
+            "dui_paciente": { etiqueta: "DUI del paciente", tipo: "text", requerido: true, max: 20 },
             "id_cita": { etiqueta: "Cita asociada", tipo: "select", requerido: false },
             "fecha_registro": { etiqueta: "Fecha del registro", tipo: "datetime-local", requerido: false, omitir: true },
             "motivo_consulta": { etiqueta: "Motivo de consulta", tipo: "textarea", requerido: false },
@@ -448,9 +448,9 @@ const CONFIG = {
                             .map(ruta => resolverRuta(registro, ruta.trim()))
                             .filter(v => v !== null && v !== undefined && v !== '')
                             .map(v => formatearVer(v, celda.data('formato')))
-                            .join(' ');
+                            .join(celda.data('separador') || ' ');
 
-                        celda.text(texto || '—');
+                        celda.text(texto ? texto + (celda.data('unidad') ? ' ' + celda.data('unidad') : '') : '—');
                     });
                 },
 

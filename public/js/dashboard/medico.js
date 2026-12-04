@@ -92,13 +92,14 @@
             titulo: 'Mis pacientes ingresados',
             vacio: 'No tiene pacientes ingresados',
             maximo: maximo,
+            mostrarCeros: true,
             items: activos.map(function (i) {
                 var dias = P.numero(i.dias_estancia);
                 return {
                     etiqueta: i.numero_ingreso + (i.codigo_camilla ? ' · ' + i.codigo_camilla : ''),
                     valor: dias,
                     color: dias >= limite ? 'var(--hw-c4)' : (i.tipo_ingreso === 'emergencia' ? 'var(--hw-c3)' : 'var(--hw-c5)'),
-                    texto: U.decimal(dias, 1) + ' días',
+                    texto: dias * 24 < 1 ? 'Recién ingresado' : (dias < 1 ? Math.round(dias * 24) + ' h' : U.decimal(dias, 1) + ' días'),
                     detalle: (i.tipo_ingreso || '') + (i.sala ? ' · ' + i.sala : '')
                 };
             })

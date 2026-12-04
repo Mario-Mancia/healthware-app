@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 class Paciente extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, \App\Models\Concerns\ValidaFormatos;
 
     protected $table = 'pacientes';
 
@@ -24,6 +24,7 @@ class Paciente extends Model
         'genero',
         'id_tipo_sanguineo',
         'numero_identificacion',
+        'documento_alterno',
         'telefono',
         'correo',
         'direccion',
@@ -37,6 +38,7 @@ class Paciente extends Model
         'fecha_nacimiento' => 'date',
         'id_tipo_sanguineo' => 'integer',
         'identidad_provisional' => 'boolean',
+        'documento_alterno' => 'boolean',
     ];
 
     /*
@@ -159,18 +161,21 @@ class Paciente extends Model
                 'required',
                 'string',
                 'max:100',
+                static::reglaNombrePersona('Los nombres'),
             ],
 
             'apellidos' => [
                 'required',
                 'string',
                 'max:100',
+                static::reglaNombrePersona('Los apellidos'),
             ],
 
             'fecha_nacimiento' => [
                 'required',
                 'date',
                 'before_or_equal:today',
+                'after_or_equal:' . now()->subYears(120)->toDateString(),
             ],
 
             'genero' => [
@@ -190,17 +195,24 @@ class Paciente extends Model
             'numero_identificacion' => [
                 'required',
                 'string',
-                'max:10',
+                'max:20',
                 Rule::unique(
                     'pacientes',
                     'numero_identificacion'
                 )->ignore($id),
             ],
 
+            // Casilla «el paciente no tiene DUI»: el documento puede ser otro (carné de minoridad, pasaporte…).
+            'documento_alterno' => [
+                'sometimes',
+                'boolean',
+            ],
+
             'telefono' => [
                 'nullable',
                 'string',
                 'max:25',
+                static::reglaTelefono('El teléfono'),
             ],
 
             'correo' => [
@@ -218,18 +230,21 @@ class Paciente extends Model
                 'nullable',
                 'string',
                 'max:150',
+                static::reglaNombrePersona('El nombre del contacto'),
             ],
 
             'telefono_contacto_emergencia' => [
                 'nullable',
                 'string',
                 'max:25',
+                static::reglaTelefono('El teléfono del contacto'),
             ],
 
             'parentesco_contacto_emergencia' => [
                 'nullable',
                 'string',
                 'max:50',
+                static::reglaNombrePersona('El parentesco'),
             ],
         ];
     }
@@ -245,6 +260,18 @@ class Paciente extends Model
             $datos,
             static::validaciones($id)
         )->validate();
+    }
+
+    /**
+     * Indica si un número de identificación ya está registrado. Cuenta también
+     * a los pacientes en la papelera, igual que la regla de unicidad.
+     */
+    public static function existeIdentificacion(string $valor, ?int $ignorarId = null): bool
+    {
+        return static::withTrashed()
+            ->where('numero_identificacion', $valor)
+            ->when($ignorarId, fn ($consulta) => $consulta->whereKeyNot($ignorarId))
+            ->exists();
     }
 
     /*

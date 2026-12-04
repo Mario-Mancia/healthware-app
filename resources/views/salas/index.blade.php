@@ -338,7 +338,7 @@
                         <div class="hw-detail-item"><dt>Sala</dt><dd data-ver="nombre">—</dd></div>
                         <div class="hw-detail-item"><dt>Ubicación</dt><dd data-ver="ubicacion">—</dd></div>
                         <div class="hw-detail-item"><dt>Tipo de sala</dt><dd data-ver="tipo_sala.nombre">—</dd></div>
-                        <div class="hw-detail-item"><dt>Tarifa por día (USD)</dt><dd data-ver="tipo_sala.servicio.precio" data-formato="dinero">—</dd></div>
+                        <div class="hw-detail-item"><dt>Tarifa por día (USD, IVA incluido)</dt><dd data-ver="tipo_sala.servicio.precio" data-formato="dinero">—</dd></div>
                         <div class="hw-detail-item"><dt>Activa</dt><dd data-ver="activa" data-formato="bool">—</dd></div>
                     </dl>
                 </div>

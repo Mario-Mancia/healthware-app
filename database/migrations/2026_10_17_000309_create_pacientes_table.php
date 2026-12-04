@@ -28,11 +28,14 @@ return new class extends Migration
                 ->constrained('tipos_sanguineos')
                 ->nullOnDelete();
 
-            $table->string('numero_identificacion', 10)->unique();
+            $table->string('numero_identificacion', 20)->unique();
 
             // Paciente de emergencia sin documento: su identificación es
             // provisional (EMG-000001) hasta que se regulariza con el real.
             $table->boolean('identidad_provisional')->default(false);
+
+            // Casilla «el paciente no tiene DUI»: el documento es otro (carné de minoridad, pasaporte…).
+            $table->boolean('documento_alterno')->default(false);
 
             $table->string('telefono', 25)->nullable();
             $table->string('correo', 150)->nullable();

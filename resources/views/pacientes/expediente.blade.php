@@ -196,13 +196,13 @@
 
                     @if($signos)
                         <div class="exp-signos">
-                            @if($signos->peso !== null)<span class="exp-signo">Peso <strong>{{ $signos->peso }}</strong></span>@endif
-                            @if($signos->altura !== null)<span class="exp-signo">Altura <strong>{{ $signos->altura }}</strong></span>@endif
-                            @if($signos->temperatura !== null)<span class="exp-signo">Temp. <strong>{{ $signos->temperatura }}</strong></span>@endif
-                            @if($signos->presion_sistolica !== null)<span class="exp-signo">Presión <strong>{{ $signos->presion_sistolica }}/{{ $signos->presion_diastolica }}</strong></span>@endif
-                            @if($signos->frecuencia_cardiaca !== null)<span class="exp-signo">FC <strong>{{ $signos->frecuencia_cardiaca }}</strong></span>@endif
-                            @if($signos->frecuencia_respiratoria !== null)<span class="exp-signo">FR <strong>{{ $signos->frecuencia_respiratoria }}</strong></span>@endif
-                            @if($signos->saturacion_oxigeno !== null)<span class="exp-signo">SatO₂ <strong>{{ $signos->saturacion_oxigeno }}</strong></span>@endif
+                            @if($signos->peso !== null)<span class="exp-signo">Peso <strong>{{ $signos->peso }} kg</strong></span>@endif
+                            @if($signos->altura !== null)<span class="exp-signo">Altura <strong>{{ $signos->altura }} cm</strong></span>@endif
+                            @if($signos->temperatura !== null)<span class="exp-signo">Temp. <strong>{{ $signos->temperatura }} °C</strong></span>@endif
+                            @if($signos->presion_sistolica !== null)<span class="exp-signo">Presión <strong>{{ $signos->presion_sistolica }}/{{ $signos->presion_diastolica }} mmHg</strong></span>@endif
+                            @if($signos->frecuencia_cardiaca !== null)<span class="exp-signo">FC <strong>{{ $signos->frecuencia_cardiaca }} lpm</strong></span>@endif
+                            @if($signos->frecuencia_respiratoria !== null)<span class="exp-signo">FR <strong>{{ $signos->frecuencia_respiratoria }} rpm</strong></span>@endif
+                            @if($signos->saturacion_oxigeno !== null)<span class="exp-signo">SatO₂ <strong>{{ $signos->saturacion_oxigeno }} %</strong></span>@endif
                         </div>
                     @endif
 

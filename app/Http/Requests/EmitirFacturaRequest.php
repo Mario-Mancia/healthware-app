@@ -16,6 +16,18 @@ class EmitirFacturaRequest extends FormRequest
     }
 
     /**
+     * Un descuento vacío equivale a 0: si no se indica, simplemente no hay descuento.
+     */
+    protected function prepareForValidation(): void
+    {
+        $descuento = $this->input('descuento');
+
+        $this->merge([
+            'descuento' => ($descuento === null || trim((string) $descuento) === '') ? 0 : $descuento,
+        ]);
+    }
+
+    /**
      * Obtiene las reglas de validación (orden a facturar, descuento y notas).
      * Los totales los calcula el sistema a partir de la orden.
      */

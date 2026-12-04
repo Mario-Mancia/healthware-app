@@ -188,7 +188,7 @@ class Ingreso extends Model
         return $this->tipo_ingreso === self::TIPO_EMERGENCIA;
     }
 
-    // Cargos acumulados (antes de impuesto: el IVA lo calcula la factura)
+    // Cargos acumulados (los precios ya incluyen el IVA)
 
     /**
      * Días de estadía: desde el ingreso hasta el alta (o hasta $hasta / ahora).

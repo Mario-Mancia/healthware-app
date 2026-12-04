@@ -192,7 +192,7 @@
                             <div class="col-md-6">
                               <div class="form-floating">
                                 <input type="number" name="precio" id="nuevo_precio" class="form-control" placeholder="Precio" min="0" step="0.01" required>
-                                <label for="nuevo_precio">Precio (USD)</label>
+                                <label for="nuevo_precio">Precio (USD, IVA incluido)</label>
                               </div>
                               <div class="hw-field-hint">Precio de catálogo: se aplica a las órdenes nuevas.</div>
                             </div>
@@ -265,7 +265,7 @@
                             <div class="col-md-6">
                               <div class="form-floating">
                                 <input type="number" name="precio" id="editar_precio" class="form-control" placeholder="Precio" min="0" step="0.01" required>
-                                <label for="editar_precio">Precio (USD)</label>
+                                <label for="editar_precio">Precio (USD, IVA incluido)</label>
                               </div>
                               <div class="hw-field-hint">Precio de catálogo: se aplica a las órdenes nuevas.</div>
                             </div>
@@ -311,7 +311,7 @@
                         <div class="hw-detail-item"><dt>Identificador</dt><dd data-ver="id">—</dd></div>
                         <div class="hw-detail-item"><dt>Servicio</dt><dd data-ver="servicio">—</dd></div>
                         <div class="hw-detail-item is-wide"><dt>Descripción</dt><dd data-ver="descripcion">—</dd></div>
-                        <div class="hw-detail-item"><dt>Precio (USD)</dt><dd data-ver="precio">—</dd></div>
+                        <div class="hw-detail-item"><dt>Precio (USD, IVA incluido)</dt><dd data-ver="precio">—</dd></div>
                     </dl>
                 </div>
 

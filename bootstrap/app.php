@@ -3,6 +3,7 @@
 use App\Http\Middleware\ForzarCambioContrasenha;
 use App\Http\Middleware\PreventBackHistory;
 use App\Http\Middleware\RolMiddleware;
+use App\Http\Middleware\SanearEntrada;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 'cambio-contrasenha' => ForzarCambioContrasenha::class,
             ]
         );
+
+        // Quita emojis, otros alfabetos y caracteres invisibles de todo texto que llega.
+        $middleware->appendToGroup('web', SanearEntrada::class);
 
         $middleware->appendToGroup('web', SecurityHeaders::class);
     })

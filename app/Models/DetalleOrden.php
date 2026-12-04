@@ -73,9 +73,9 @@ class DetalleOrden extends Model
 
             'cantidad' => [
                 'sometimes',
-                'numeric',
-                'gt:0',
-                'max:99999999.99',
+                'integer',
+                'min:1',
+                'max:999',
             ],
         ];
     }

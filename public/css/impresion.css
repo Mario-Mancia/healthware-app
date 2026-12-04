@@ -302,13 +302,9 @@
 
     @page impresion {
         size: A4 portrait;
-        margin: 14mm 12mm 18mm;
+        margin: 0; /* sin URL: el relleno de la hoja está al final de este archivo */
 
-        @bottom-right {
-            content: "Pág. " counter(page) " de " counter(pages);
-            font: 8pt Arial, Helvetica, sans-serif;
-            color: #000;
-        }
+        /* Sin cuadros de margen (numeración de página): con margen 0 el navegador no imprime encabezado ni pie. */
     }
 
     /* El tablero en modo documento: se oculta todo salvo el documento. */
@@ -327,5 +323,14 @@
 
     .hw-dashboard.hw-modo-doc > .hw-impresion-doc {
         display: block;
+    }
+}
+
+/* ----- RELLENO DE LA HOJA (el margen de @page es 0 para que no salga la URL) ----- */
+@media print {
+    .hw-dashboard.hw-modo-doc {
+        padding: 14mm 12mm 16mm;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
     }
 }

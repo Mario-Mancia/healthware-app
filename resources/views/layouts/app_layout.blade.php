@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="hw-validar-url" content="{{ route('validar.unico') }}">
 
     <title>@yield('titulo', 'HealthWare')</title>
 
@@ -442,6 +443,8 @@
 {{-- Comportamientos compartidos: se cargan después de los scripts de cada módulo --}}
 <script src="{{ asset('js/hw/hw-shell.js') }}"></script>
 <script src="{{ asset('js/hw/hw-ui.js') }}"></script>
+{{-- Formato y validación de campos (teléfono, DUI, licencia, números…) --}}
+<script src="{{ asset('js/hw/hw-formato.js') }}"></script>
 
 </body>
 </html>

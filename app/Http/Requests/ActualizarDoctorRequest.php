@@ -83,7 +83,9 @@ class ActualizarDoctorRequest extends FormRequest
             'fecha_nacimiento.date' =>
                 'La fecha de nacimiento no es válida.',
             'fecha_nacimiento.before_or_equal' =>
-                'La fecha de nacimiento no puede ser futura.',
+                'El médico debe tener al menos 21 años.',
+            'fecha_nacimiento.after_or_equal' =>
+                'La fecha de nacimiento no es realista: el médico no puede tener más de 90 años.',
 
             'sexo.required' =>
                 'El sexo es obligatorio.',

@@ -46,9 +46,9 @@ class InsertarOrdenRequest extends SolicitudConPaciente
             'detalles.*.id_servicio.exists' => 'El servicio seleccionado no existe.',
             'detalles.*.descripcion.string' => 'La descripción debe ser texto.',
             'detalles.*.descripcion.max' => 'La descripción no debe exceder los 255 caracteres.',
-            'detalles.*.cantidad.numeric' => 'La cantidad debe ser un número.',
-            'detalles.*.cantidad.gt' => 'La cantidad debe ser mayor que cero.',
-            'detalles.*.cantidad.max' => 'La cantidad es demasiado grande.',
+            'detalles.*.cantidad.integer' => 'La cantidad debe ser un número entero.',
+            'detalles.*.cantidad.min' => 'La cantidad mínima es 1.',
+            'detalles.*.cantidad.max' => 'La cantidad máxima es 999.',
         ];
     }
 

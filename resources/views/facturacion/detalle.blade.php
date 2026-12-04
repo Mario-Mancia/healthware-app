@@ -116,10 +116,10 @@
             </div>
 
             <div class="hw-document-totals">
-                <div><span>Subtotal</span><span>${{ number_format((float) $factura->subtotal, 2) }}</span></div>
+                <div><span>Subtotal (IVA incluido)</span><span>${{ number_format((float) $factura->subtotal, 2) }}</span></div>
                 <div><span>Descuento</span><span>-${{ number_format((float) $factura->descuento, 2) }}</span></div>
-                <div><span>Impuesto ({{ $tasaPorcentaje }} %)</span><span>${{ number_format((float) $factura->impuesto, 2) }}</span></div>
                 <div class="is-total"><span>Total</span><span>${{ number_format((float) $factura->total, 2) }}</span></div>
+                <div><span>IVA incluido ({{ $tasaPorcentaje }} %)</span><span>${{ number_format((float) $factura->impuesto, 2) }}</span></div>
                 <div><span>Pagado</span><span>${{ number_format($pagado, 2) }}</span></div>
                 <div class="fac-saldo {{ $saldo > 0 ? 'is-pendiente' : 'is-pagado' }}"><span>Saldo pendiente</span><span>${{ number_format($saldo, 2) }}</span></div>
             </div>

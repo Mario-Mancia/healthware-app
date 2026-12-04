@@ -414,7 +414,7 @@ class ExportacionCsv
                     'Identificación' => fn (Factura $m) => $m->paciente?->numero_identificacion,
                     'Orden' => fn (Factura $m) => $m->orden?->numero_orden,
                     'Subtotal' => fn (Factura $m) => $this->dinero($m->subtotal),
-                    'Impuesto' => fn (Factura $m) => $this->dinero($m->impuesto),
+                    'IVA incluido' => fn (Factura $m) => $this->dinero($m->impuesto),
                     'Descuento' => fn (Factura $m) => $this->dinero($m->descuento),
                     'Total' => fn (Factura $m) => $this->dinero($m->total),
                     'Pagado' => fn (Factura $m) => $this->dinero($m->pagos->where('estado', 'aprobado')->sum('monto')),

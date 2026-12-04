@@ -54,28 +54,29 @@ class InsertarRegistroMedicoRequest extends SolicitudConPaciente
             'signos_vitales.array' => 'Los signos vitales enviados no tienen un formato válido.',
 
             'signos_vitales.peso.numeric' => 'El peso debe ser numérico.',
-            'signos_vitales.peso.gt' => 'El peso debe ser mayor que cero.',
-            'signos_vitales.peso.max' => 'El peso supera el valor permitido.',
+            'signos_vitales.peso.between' => 'El peso no es realista: debe estar entre 0.5 y 400 kg.',
 
             'signos_vitales.altura.numeric' => 'La altura debe ser numérica.',
-            'signos_vitales.altura.gt' => 'La altura debe ser mayor que cero.',
-            'signos_vitales.altura.max' => 'La altura supera el valor permitido.',
+            'signos_vitales.altura.between' => 'La altura no es realista: debe estar entre 20 y 250 cm.',
 
             'signos_vitales.temperatura.numeric' => 'La temperatura debe ser numérica.',
-            'signos_vitales.temperatura.between' => 'La temperatura debe estar entre 20 y 50 °C.',
+            'signos_vitales.temperatura.between' => 'La temperatura no es realista: debe estar entre 30 y 45 °C.',
 
             'signos_vitales.frecuencia_cardiaca.integer' => 'La frecuencia cardíaca debe ser un número entero.',
-            'signos_vitales.frecuencia_cardiaca.min' => 'La frecuencia cardíaca debe ser mayor que cero.',
+            'signos_vitales.frecuencia_cardiaca.between' => 'La frecuencia cardíaca no es realista: debe estar entre 20 y 300 lpm.',
             'signos_vitales.frecuencia_respiratoria.integer' => 'La frecuencia respiratoria debe ser un número entero.',
-            'signos_vitales.frecuencia_respiratoria.min' => 'La frecuencia respiratoria debe ser mayor que cero.',
+            'signos_vitales.frecuencia_respiratoria.between' => 'La frecuencia respiratoria no es realista: debe estar entre 4 y 80 rpm.',
 
             'signos_vitales.saturacion_oxigeno.numeric' => 'La saturación de oxígeno debe ser numérica.',
-            'signos_vitales.saturacion_oxigeno.between' => 'La saturación de oxígeno debe estar entre 0 y 100.',
+            'signos_vitales.saturacion_oxigeno.between' => 'La saturación de oxígeno no es realista: debe estar entre 50 y 100 %.',
 
             'signos_vitales.presion_sistolica.integer' => 'La presión sistólica debe ser un número entero.',
-            'signos_vitales.presion_sistolica.min' => 'La presión sistólica debe ser mayor que cero.',
+            'signos_vitales.presion_sistolica.between' => 'La presión sistólica no es realista: debe estar entre 40 y 300 mmHg.',
+            'signos_vitales.presion_sistolica.required_with' => 'Complete también la presión sistólica (el número alto).',
             'signos_vitales.presion_diastolica.integer' => 'La presión diastólica debe ser un número entero.',
-            'signos_vitales.presion_diastolica.min' => 'La presión diastólica debe ser mayor que cero.',
+            'signos_vitales.presion_diastolica.between' => 'La presión diastólica no es realista: debe estar entre 20 y 200 mmHg.',
+            'signos_vitales.presion_diastolica.required_with' => 'Complete también la presión diastólica (el número bajo).',
+            'signos_vitales.presion_diastolica.lt' => 'La presión diastólica (el número bajo) debe ser menor que la sistólica.',
         ];
     }
 

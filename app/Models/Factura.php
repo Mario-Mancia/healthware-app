@@ -22,8 +22,8 @@ class Factura extends Model
     public const ESTADO_CANCELADA = 'cancelada';
 
     /**
-     * Tasa de impuesto que se aplica al emitir una factura (0.13 = 13 %).
-     * Se calcula sobre el subtotal menos el descuento.
+     * IVA (0.13 = 13 %). Los precios de servicios y medicamentos YA lo incluyen:
+     * la tasa solo sirve para desglosar el IVA contenido en el total de la factura.
      */
     public const TASA_IMPUESTO = 0.13;
 
@@ -372,8 +372,8 @@ class Factura extends Model
 
             $subtotal = round((float) $orden->detalles->sum('subtotal'), 2);
             $descuento = round((float) ($datos['descuento'] ?? 0), 2);
-            $impuesto = round(($subtotal - $descuento) * self::TASA_IMPUESTO, 2);
-            $total = round($subtotal - $descuento + $impuesto, 2);
+            $total = round($subtotal - $descuento, 2);
+            $impuesto = round($total - ($total / (1 + self::TASA_IMPUESTO)), 2); // IVA contenido en el total
 
             $factura = static::create([
                 'id_paciente' => $orden->id_paciente,

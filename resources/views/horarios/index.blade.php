@@ -43,24 +43,42 @@
             @endif
         </header>
 
-        {{-- VISTA SEMANAL --}}
+        {{-- VISTA SEMANAL: queda vacía hasta que se elige un médico (con muchos médicos no se satura) --}}
         @php
             $diasSemana = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
         @endphp
-        <section class="hw-week" aria-label="Vista semanal de horarios">
-            @foreach($diasSemana as $numero => $nombreDia)
-                <div class="hw-week-day">
-                    <h3>{{ $nombreDia }}</h3>
-                    @forelse($lista->where('dia_semana', $numero)->sortBy('hora_inicio') as $franja)
-                        <div class="hw-week-slot">
-                            <strong>{{ substr((string) $franja->hora_inicio, 0, 5) }} – {{ substr((string) $franja->hora_fin, 0, 5) }}</strong>
-                            <span>{{ ($franja->doctor?->usuario?->nombres ?? '') . ' ' . ($franja->doctor?->usuario?->apellidos ?? '') }}</span>
-                        </div>
-                    @empty
-                        <span class="hw-week-empty">Sin horarios</span>
-                    @endforelse
+        <section class="hw-week-panel" aria-label="Vista semanal de horarios">
+            <div class="hw-week-toolbar">
+                <div class="form-floating hw-week-select">
+                    <select id="semanaDoctor" class="form-select" data-semana-doctor>
+                        <option value="" selected></option>
+                        @foreach(($doctores ?? collect()) as $o)
+                            <option value="{{ $o->id }}">{{ trim(($o->usuario?->nombres ?? '') . ' ' . ($o->usuario?->apellidos ?? '')) . ' — ' . ($o->especialidad?->especialidad ?? '') }}</option>
+                        @endforeach
+                    </select>
+                    <label for="semanaDoctor">Ver la semana de…</label>
                 </div>
-            @endforeach
+                <p class="hw-week-hint">Seleccione un médico para ver su disponibilidad durante la semana.</p>
+            </div>
+
+            <div class="hw-week-placeholder" data-semana-vacia>
+                <span class="material-symbols-outlined">calendar_view_week</span>
+                <p>Aquí aparecerá el horario semanal del médico que elija.</p>
+            </div>
+
+            <div class="hw-week" data-semana hidden>
+                @foreach($diasSemana as $numero => $nombreDia)
+                    <div class="hw-week-day">
+                        <h3>{{ $nombreDia }}</h3>
+                        @foreach($lista->where('dia_semana', $numero)->sortBy('hora_inicio') as $franja)
+                            <div class="hw-week-slot" data-doctor="{{ $franja->id_doctor }}" hidden>
+                                <strong>{{ substr((string) $franja->hora_inicio, 0, 5) }} – {{ substr((string) $franja->hora_fin, 0, 5) }}</strong>
+                            </div>
+                        @endforeach
+                        <span class="hw-week-empty" data-semana-sin>Sin horarios</span>
+                    </div>
+                @endforeach
+            </div>
         </section>
 
 

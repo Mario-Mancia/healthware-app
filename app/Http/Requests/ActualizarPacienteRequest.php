@@ -27,7 +27,10 @@ class ActualizarPacienteRequest extends FormRequest
             $paciente->getKey()
         );
 
-        $reglas['numero_identificacion'][] = 'regex:/^\d{8}-\d$/';
+        // DUI con dígito verificador, o cualquier documento si se marcó «el paciente no tiene DUI».
+        $reglas['numero_identificacion'][] = $this->boolean('documento_alterno')
+            ? Paciente::reglaDocumentoAlterno()
+            : Paciente::reglaDui('El DUI');
 
         return $reglas;
     }
@@ -58,6 +61,8 @@ class ActualizarPacienteRequest extends FormRequest
                 'La fecha de nacimiento no es válida.',
             'fecha_nacimiento.before_or_equal' =>
                 'La fecha de nacimiento no puede ser futura.',
+            'fecha_nacimiento.after_or_equal' =>
+                'La fecha de nacimiento no es realista: el paciente no puede tener más de 120 años.',
 
             'genero.required' =>
                 'El género es obligatorio.',
@@ -74,7 +79,7 @@ class ActualizarPacienteRequest extends FormRequest
             'numero_identificacion.string' =>
                 'El número de identificación debe ser texto.',
             'numero_identificacion.max' =>
-                'El número de identificación no debe exceder los 10 caracteres.',
+                'El número de identificación no debe exceder los 20 caracteres.',
             'numero_identificacion.unique' =>
                 'Este número de identificación ya está registrado.',
             'numero_identificacion.regex' =>

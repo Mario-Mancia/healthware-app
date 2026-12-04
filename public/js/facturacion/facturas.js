@@ -30,11 +30,12 @@
         if (descuento < 0) descuento = 0;
         if (descuento > subtotal) descuento = subtotal;
 
-        const impuesto = (subtotal - descuento) * tasa;
+        const neto = subtotal - descuento;
+        const impuesto = neto - neto / (1 + tasa); // IVA contenido en el total
         texto('[data-prev-subtotal]', dinero(subtotal));
         texto('[data-prev-descuento]', `-${dinero(descuento)}`);
         texto('[data-prev-impuesto]', dinero(impuesto));
-        texto('[data-prev-total]', dinero(subtotal - descuento + impuesto));
+        texto('[data-prev-total]', dinero(neto));
     }
 
     modal.addEventListener('show.bs.modal', (evento) => {
@@ -42,7 +43,7 @@
         if (!boton || !boton.dataset.ordenId) return;
 
         formulario.querySelector('[name="id_orden"]').value = boton.dataset.ordenId;
-        formulario.querySelector('[name="descuento"]').value = '';
+        formulario.querySelector('[name="descuento"]').value = '0';
         formulario.querySelector('[name="notas"]').value = '';
 
         subtotal = Number(boton.dataset.subtotal || 0);

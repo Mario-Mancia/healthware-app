@@ -764,7 +764,7 @@ a.hw-atencion-item:hover {
 @media print {
     @page {
         size: A4 portrait;
-        margin: 10mm;
+        margin: 0; /* sin URL en el PDF: el espacio lo da el relleno (final de este archivo) */
     }
 
     html,
@@ -801,5 +801,18 @@ a.hw-atencion-item:hover {
 
     a.hw-atencion-item {
         color: inherit;
+    }
+}
+
+/* ----- PDF SIN URL -----
+   @page tiene margen 0 (el navegador no imprime URL, fecha ni título); los 10 mm de margen del
+   PDF ejecutivo se logran centrando la hoja de 718 px y con relleno vertical que se repite en
+   cada página. */
+@media print {
+    .hw-dashboard.hw-modo-pdf {
+        margin-inline: auto;
+        padding-block: 10mm;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
     }
 }

@@ -25,18 +25,21 @@ class ActualizarPerfilRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
+                \App\Models\Usuario::reglaNombrePersona('Los nombres'),
             ],
 
             'apellidos' => [
                 'required',
                 'string',
                 'max:100',
+                \App\Models\Usuario::reglaNombrePersona('Los apellidos'),
             ],
 
             'telefono' => [
                 'nullable',
                 'string',
                 'max:25',
+                \App\Models\Usuario::reglaTelefono('El teléfono'),
             ],
         ];
     }

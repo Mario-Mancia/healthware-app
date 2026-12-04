@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 
 class Usuario extends Authenticatable
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\ValidaFormatos;
 
     protected $table = 'usuarios';
 
@@ -152,12 +152,14 @@ class Usuario extends Authenticatable
                 'required',
                 'string',
                 'max:100',
+                static::reglaNombrePersona('Los nombres'),
             ],
 
             'apellidos' => [
                 'required',
                 'string',
                 'max:100',
+                static::reglaNombrePersona('Los apellidos'),
             ],
 
             'correo' => [
@@ -188,13 +190,14 @@ class Usuario extends Authenticatable
                 'nullable',
                 'string',
                 'max:25',
+                static::reglaTelefono('El teléfono'),
             ],
 
             'salario' => [
                 'nullable',
                 'numeric',
-                'min:0',
-                'max:99999999.99',
+                'min:0.01',
+                'max:99999.99',
             ],
 
             'debe_cambiar_contrasenha' => [
@@ -213,6 +216,17 @@ class Usuario extends Authenticatable
             $datos,
             static::validaciones($id)
         )->validate();
+    }
+
+    /**
+     * Indica si un correo ya pertenece a otro usuario.
+     */
+    public static function existeCorreo(string $valor, ?int $ignorarId = null): bool
+    {
+        return static::withoutGlobalScopes()
+            ->where('correo', $valor)
+            ->when($ignorarId, fn ($consulta) => $consulta->whereKeyNot($ignorarId))
+            ->exists();
     }
 
     public static function loginRules(): array

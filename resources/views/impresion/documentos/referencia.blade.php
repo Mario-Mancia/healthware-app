@@ -23,7 +23,7 @@
 
     @include('impresion.partials.datos', ['filas' => [
         ['Paciente', trim(($paciente?->nombres ?? '') . ' ' . ($paciente?->apellidos ?? ''))],
-        ['DUI', $paciente?->numero_identificacion],
+        ['DUI', $paciente?->numero_identificacion ?: 'No registrado'],
         ['Fecha de nacimiento', $fmt($paciente?->fecha_nacimiento)],
         ['Prioridad', ucfirst((string) $referencia->prioridad)],
         ['Médico de origen', $nombreOrigen . ($origen?->especialidad?->especialidad ? ' · ' . $origen->especialidad->especialidad : '')],

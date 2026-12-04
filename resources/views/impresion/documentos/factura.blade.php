@@ -63,10 +63,10 @@
 
         <table class="imp-tabla imp-totales">
             <tbody>
-                <tr><th>Subtotal</th><td class="num">{{ $dinero($factura->subtotal) }}</td></tr>
+                <tr><th>Subtotal (IVA incluido)</th><td class="num">{{ $dinero($factura->subtotal) }}</td></tr>
                 <tr><th>Descuento</th><td class="num">-{{ $dinero($factura->descuento) }}</td></tr>
-                <tr><th>Impuesto ({{ $tasa }} %)</th><td class="num">{{ $dinero($factura->impuesto) }}</td></tr>
                 <tr class="imp-total"><th>Total</th><td class="num">{{ $dinero($factura->total) }}</td></tr>
+                <tr><th>IVA incluido ({{ $tasa }} %)</th><td class="num">{{ $dinero($factura->impuesto) }}</td></tr>
                 <tr><th>Pagado</th><td class="num">{{ $dinero($pagado) }}</td></tr>
                 <tr class="imp-total"><th>Saldo pendiente</th><td class="num">{{ $dinero($saldo) }}</td></tr>
             </tbody>

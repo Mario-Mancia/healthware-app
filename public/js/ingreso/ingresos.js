@@ -34,13 +34,5 @@
         aplicarModo();
     }
 
-    /* ----- Formato del DUI de la emergencia ----- */
-    const dui = document.querySelector('[data-emergencia-dui]');
-
-    if (dui) {
-        dui.addEventListener('input', () => {
-            const digitos = dui.value.replace(/\D/g, '').slice(0, 9);
-            dui.value = digitos.length > 8 ? `${digitos.slice(0, 8)}-${digitos.slice(8)}` : digitos;
-        });
-    }
+    /* El formato del DUI y la opción «otro documento» los resuelve public/js/hw/hw-formato.js. */
 })();

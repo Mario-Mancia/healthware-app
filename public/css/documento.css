@@ -105,3 +105,13 @@ body.hw-doc-impresion {
         box-shadow: none;
     }
 }
+
+/* Margen de la hoja al imprimir: @page tiene margen 0 (sin URL ni fecha del navegador) y el
+   relleno se repite en cada página. */
+@media print {
+    .doc-hoja {
+        padding: 14mm 12mm 16mm;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+}

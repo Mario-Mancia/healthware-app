@@ -44,28 +44,18 @@
                 <span class="material-symbols-outlined">error</span>
                 <div><strong>{{ $listaPagos->where('estado', 'rechazado')->count() }}</strong><span>Rechazados</span></div>
             </div>
-            <div class="hw-stat">
-                <span class="material-symbols-outlined">hourglass_top</span>
-                <div><strong>{{ $pendientes->count() }}</strong><span>Facturas con saldo</span></div>
-            </div>
         </div>
 
+        {{-- Las facturas con saldo no se listan (pueden ser muchas): solo se avisa cuántas hay --}}
         @if($pendientes->isNotEmpty())
-            <section class="hw-surface">
-                <div class="hw-surface-header">
-                    <div>
-                        <h2 class="hw-surface-title">Facturas con saldo</h2>
-                        <p class="hw-surface-description">Abra la factura para registrar el cobro.</p>
-                    </div>
+            <a href="{{ route('facturas') }}" class="hw-stat hw-stat-link">
+                <span class="material-symbols-outlined">hourglass_top</span>
+                <div>
+                    <strong>Tiene {{ $pendientes->count() }} {{ $pendientes->count() === 1 ? 'factura con pago pendiente' : 'facturas con pagos pendientes' }}</strong>
+                    <span>Abra Facturas y seleccione la factura para registrar el cobro.</span>
                 </div>
-                <div class="exp-seccion-cuerpo exp-chips">
-                    @foreach($pendientes as $factura)
-                        <a href="{{ route('facturas.ver', ['id' => $factura->id]) }}" class="hw-chip">
-                            {{ $factura->numero_factura }} · {{ trim(($factura->paciente?->nombres ?? '') . ' ' . ($factura->paciente?->apellidos ?? '')) }}
-                        </a>
-                    @endforeach
-                </div>
-            </section>
+                <span class="material-symbols-outlined hw-stat-flecha">chevron_right</span>
+            </a>
         @endif
 
         <section class="hw-surface">

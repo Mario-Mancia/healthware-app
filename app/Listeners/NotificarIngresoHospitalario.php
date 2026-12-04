@@ -117,7 +117,7 @@ class NotificarIngresoHospitalario
             AyudaNotificaciones::nombreUsuario($evento->idActor) . ' dio el alta al ingreso ' . $ingreso->numero_ingreso
                 . ' de ' . AyudaNotificaciones::nombrePaciente((int) $ingreso->id_paciente)
                 . '. La orden ' . $ingreso->orden->numero_orden . ' por $' . number_format($total, 2)
-                . ' (antes de impuestos) está pendiente de facturar.',
+                . ' (IVA incluido) está pendiente de facturar.',
             route('ordenes', [], false)
         );
     }

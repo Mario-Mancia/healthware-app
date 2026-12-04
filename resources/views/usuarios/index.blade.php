@@ -452,7 +452,7 @@
                                     <div class="form-floating">
                                         <input type="email"
                                                name="correo"
-                                               id="nuevo_correo"
+                                               id="nuevo_correo" data-hw-unico="usuario_correo"
                                                class="form-control"
                                                placeholder="Correo electrónico"
                                                maxlength="150"
@@ -470,16 +470,15 @@
                                 <div class="col-md-6">
 
                                     <div class="input-group hw-phone-field">
-                                        <span class="input-group-text">+503</span>
 
                                         <input type="tel"
                                                name="telefono"
-                                               id="nuevo_telefono"
+                                               id="nuevo_telefono" data-hw-formato="telefono"
                                                class="form-control"
-                                               placeholder="0000 0000"
-                                               maxlength="25"
+                                               placeholder="+503 2222-2222"
+                                               maxlength="14"
                                                value="{{ old('telefono') }}"
-                                               autocomplete="tel-national">
+                                               autocomplete="tel">
                                     </div>
                                 </div>
 
@@ -843,7 +842,7 @@
                                     <div class="form-floating">
                                         <input type="email"
                                                name="correo"
-                                               id="editar_correo"
+                                               id="editar_correo" data-hw-unico="usuario_correo"
                                                class="form-control"
                                                placeholder="Correo electrónico"
                                                maxlength="150"
@@ -861,15 +860,14 @@
                                     </label>
 
                                     <div class="input-group hw-phone-field">
-                                        <span class="input-group-text">+503</span>
 
                                         <input type="tel"
                                                name="telefono"
-                                               id="editar_telefono"
+                                               id="editar_telefono" data-hw-formato="telefono"
                                                class="form-control"
-                                               placeholder="0000 0000"
-                                               maxlength="25"
-                                               autocomplete="tel-national">
+                                               placeholder="+503 2222-2222"
+                                               maxlength="14"
+                                               autocomplete="tel">
                                     </div>
                                 </div>
 

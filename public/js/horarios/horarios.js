@@ -545,6 +545,42 @@ const CONFIG = {
         });
     }
 
+    /* ---------------------------- VISTA SEMANAL ---------------------------- */
+
+    // La pizarra semanal está vacía hasta elegir un médico; entonces muestra solo sus franjas.
+    function inicializarSemana() {
+        const selector = document.querySelector('[data-semana-doctor]');
+        const semana = document.querySelector('[data-semana]');
+        const vacia = document.querySelector('[data-semana-vacia]');
+
+        if (!selector || !semana || !vacia) return;
+
+        const actualizar = () => {
+            const id = selector.value;
+
+            semana.hidden = !id;
+            vacia.hidden = !!id;
+
+            if (!id) return;
+
+            semana.querySelectorAll('.hw-week-day').forEach(dia => {
+                let hay = 0;
+
+                dia.querySelectorAll('.hw-week-slot').forEach(franja => {
+                    const coincide = franja.dataset.doctor === id;
+                    franja.hidden = !coincide;
+                    if (coincide) hay++;
+                });
+
+                const sin = dia.querySelector('[data-semana-sin]');
+                if (sin) sin.hidden = hay > 0;
+            });
+        };
+
+        selector.addEventListener('change', actualizar);
+        actualizar();
+    }
+
     /* ---------------------------- INICIALIZACIÓN ---------------------------- */
 
     function iniciar() {
@@ -555,6 +591,7 @@ const CONFIG = {
         inicializarLimpieza();
         inicializarEventosCampos();
         inicializarTabla();
+        inicializarSemana();
     }
 
     return { iniciar, validarFormulario, cargarRegistro };
