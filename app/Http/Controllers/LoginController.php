@@ -105,6 +105,28 @@ class LoginController extends Controller
                     );
             }
 
+            // Una cuenta nueva debe verificar su correo con el enlace que recibió.
+            if ($usuario->verificacionPendiente()) {
+                Bitacora::registrar(
+                    Bitacora::LOGIN_FALLIDO,
+                    'LOGIN',
+                    $usuario->getKey(),
+                    'Inicio de sesión rechazado: correo sin verificar.'
+                );
+
+                Auth::logout();
+
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()
+                    ->route('login')
+                    ->with(
+                        'error',
+                        'Debe verificar su correo antes de entrar. Abra el enlace del mensaje que se le envió o pida al administrador que lo reenvíe.'
+                    );
+            }
+
             // Regenerar la sesión para prevenir session fixation.
             $request->session()->regenerate();
 

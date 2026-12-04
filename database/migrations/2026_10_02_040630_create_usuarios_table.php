@@ -43,6 +43,11 @@ return new class extends Migration
             $table->boolean('debe_cambiar_contrasenha')
                 ->default(false);
 
+            // Verificación del correo: «omitida» (cuentas de los seeders), «pendiente» (cuenta
+            // creada desde el sistema, hasta abrir el enlace del correo) o «verificada».
+            $table->string('verificacion_cuenta', 12)
+                ->default('omitida');
+
             $table->timestamps();
         });
     }

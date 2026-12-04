@@ -450,7 +450,7 @@
         if (campo.dataset.hwFormato) return campo.dataset.hwFormato;
 
         const nombre = campo.name || '';
-        const linea = /^detalles\[[^\]]+\]\[([^\]]+)\]$/.exec(nombre);
+        const linea = /^(?:detalles|medicamentos)\[[^\]]+\]\[([^\]]+)\]$/.exec(nombre);
         let clave = POR_NOMBRE[linea ? linea[1] : nombre] || null;
 
         // La misma fecha de nacimiento se usa en el formulario del médico y en el del paciente.

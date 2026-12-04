@@ -31,6 +31,7 @@ class NotificacionesClinicasServiceProvider extends ServiceProvider
         'id_rol',
         'id_estado',
         'debe_cambiar_contrasenha',
+        'verificacion_cuenta',
     ];
 
     public function boot(): void

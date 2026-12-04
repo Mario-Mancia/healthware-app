@@ -8,6 +8,9 @@ use App\Events\IngresoRegistrado;
 use App\Events\IngresoTrasladado;
 use App\Models\Ingreso;
 use App\Services\AyudaNotificaciones;
+use App\Models\Usuario;
+use App\Services\CorreosService;
+use Throwable;
 
 /**
  * Avisos de hospitalización. Solo eventos que alguien más necesita saber:
@@ -32,6 +35,8 @@ class NotificarIngresoHospitalario
 
     public function handleIngresoRegistrado(IngresoRegistrado $evento): void
     {
+        $this->avisarPorCorreo($evento);
+
         $ingreso = $this->cargar($evento->idIngreso);
         $idMedico = $ingreso ? $this->medicoANotificar($ingreso, $evento->idActor) : null;
 
@@ -135,5 +140,51 @@ class NotificarIngresoHospitalario
         $idUsuario = AyudaNotificaciones::idUsuarioDeDoctor((int) $ingreso->id_doctor);
 
         return $idUsuario && $idUsuario !== $idActor ? $idUsuario : null;
+    }
+
+    /**
+     * Correo muy urgente (la persona puede estar lejos del sistema): una emergencia o un ingreso
+     * urgente avisa al médico responsable y a los administradores. El correo no lleva datos del
+     * paciente ni clínicos; solo el número de ingreso y el enlace para entrar a revisarlo.
+     */
+    private function avisarPorCorreo(IngresoRegistrado $evento): void
+    {
+        try {
+            $ingreso = $this->cargar($evento->idIngreso);
+
+            if (!$ingreso) {
+                return;
+            }
+
+            $esEmergencia = $ingreso->tipo_ingreso === Ingreso::TIPO_EMERGENCIA;
+
+            if (!$esEmergencia && $ingreso->prioridad !== 'urgente') {
+                return;
+            }
+
+            $ids = AyudaNotificaciones::administradores($evento->idActor);
+            $idMedico = $this->medicoANotificar($ingreso, $evento->idActor);
+
+            if ($idMedico) {
+                $ids = $ids->push($idMedico);
+            }
+
+            $destinatarios = Usuario::query()->whereIn('id', $ids->unique()->values()->all())->get();
+
+            CorreosService::avisar(
+                $destinatarios,
+                '[URGENTE] ' . ($esEmergencia ? 'Nueva emergencia en HealthWare' : 'Nuevo ingreso urgente en HealthWare'),
+                $esEmergencia ? 'Nueva emergencia registrada' : 'Nuevo ingreso urgente registrado',
+                [
+                    'Se registró el ingreso ' . $ingreso->numero_ingreso . ' (' . (self::TIPOS[$ingreso->tipo_ingreso] ?? $ingreso->tipo_ingreso)
+                        . ', prioridad ' . $ingreso->prioridad . ') y requiere atención inmediata.',
+                    AyudaNotificaciones::nombreUsuario($evento->idActor) . ' lo registró. Por privacidad, este correo no incluye datos del paciente: entre al sistema para ver los detalles.',
+                ],
+                CorreosService::ruta('ingresos.detalle', ['ingreso' => $ingreso->getKey()]),
+                'Ver el ingreso'
+            );
+        } catch (Throwable $error) {
+            report($error);
+        }
     }
 }

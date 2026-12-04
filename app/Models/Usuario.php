@@ -34,6 +34,7 @@ class Usuario extends Authenticatable
         'foto_perfil',
         'salario',
         'debe_cambiar_contrasenha',
+        'verificacion_cuenta',
     ];
 
     protected $hidden = [
@@ -57,12 +58,66 @@ class Usuario extends Authenticatable
     public const ROL_RECEPCIONISTA = 'Recepcionista';
     public const ROL_CONTADOR = 'Contador';
 
+    public const VERIFICACION_OMITIDA = 'omitida';
+    public const VERIFICACION_PENDIENTE = 'pendiente';
+    public const VERIFICACION_VERIFICADA = 'verificada';
+
     /**
      * Indica el nombre de la columna utilizada para la contraseña.
      */
     public function getAuthPasswordName(): string
     {
         return 'contrasenha';
+    }
+
+    /**
+     * Cuenta nueva que todavía no abrió el enlace de verificación de su correo:
+     * no puede iniciar sesión.
+     */
+    public function verificacionPendiente(): bool
+    {
+        return $this->verificacion_cuenta === self::VERIFICACION_PENDIENTE;
+    }
+
+    /**
+     * Solo las cuentas con el correo verificado reciben avisos por correo (las de los
+     * seeders y las pendientes no).
+     */
+    public function recibeCorreos(): bool
+    {
+        return $this->verificacion_cuenta === self::VERIFICACION_VERIFICADA;
+    }
+
+    /**
+     * Contraseña temporal de un solo uso: 12 caracteres con mayúsculas, minúsculas,
+     * números y un símbolo, sin letras que se confunden (l, I, O) ni 0 y 1.
+     */
+    public static function generarContrasenhaTemporal(int $longitud = 12): string
+    {
+        $grupos = [
+            'abcdefghijkmnopqrstuvwxyz',
+            'ABCDEFGHJKLMNPQRSTUVWXYZ',
+            '23456789',
+            '#$%&*+?@',
+        ];
+
+        $todos = implode('', $grupos);
+        $caracteres = [];
+
+        foreach ($grupos as $grupo) {
+            $caracteres[] = $grupo[random_int(0, strlen($grupo) - 1)];
+        }
+
+        while (count($caracteres) < $longitud) {
+            $caracteres[] = $todos[random_int(0, strlen($todos) - 1)];
+        }
+
+        for ($i = count($caracteres) - 1; $i > 0; $i--) {
+            $j = random_int(0, $i);
+            [$caracteres[$i], $caracteres[$j]] = [$caracteres[$j], $caracteres[$i]];
+        }
+
+        return implode('', $caracteres);
     }
 
     /**

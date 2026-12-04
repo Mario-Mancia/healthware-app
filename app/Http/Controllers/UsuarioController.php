@@ -9,9 +9,11 @@ use App\Models\Especialidad;
 use App\Models\Estado;
 use App\Models\Rol;
 use App\Models\Usuario;
+use App\Services\CorreosService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class UsuarioController extends Controller
@@ -38,9 +40,16 @@ class UsuarioController extends Controller
     public function insertarUsuario(
         InsertarUsuarioRequest $request
     ): RedirectResponse | JsonResponse {
-        // La contraseña la define el administrador: el usuario debe cambiarla al entrar.
+        // La contraseña la define el administrador: el usuario debe cambiarla al entrar y debe
+        // verificar su correo con el enlace que recibe junto a ella.
+        $datosUsuario = $request->validated();
+        $contrasenhaTemporal = (string) ($datosUsuario['contrasenha'] ?? '');
+
         $usuario = Usuario::insertar(
-            $request->validated() + ['debe_cambiar_contrasenha' => true]
+            $datosUsuario + [
+                'debe_cambiar_contrasenha' => true,
+                'verificacion_cuenta' => Usuario::VERIFICACION_PENDIENTE,
+            ]
         );
 
         Bitacora::registrar(
@@ -53,16 +62,24 @@ class UsuarioController extends Controller
             . ($usuario->doctor ? '. Licencia: ' . $usuario->doctor->numero_licencia : '')
         );
 
+        $correoEnviado = CorreosService::credenciales($usuario, $contrasenhaTemporal, CorreosService::CUENTA_NUEVA);
+
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Usuario creado correctamente',
                 'usuario' => $usuario,
+                'correo_enviado' => $correoEnviado,
             ], 201);
         }
 
         return redirect()
             ->route('usuarios')
-            ->with('success', 'Usuario creado correctamente');
+            ->with(
+                $correoEnviado ? 'success' : 'warning',
+                $correoEnviado
+                    ? 'Usuario creado correctamente. Se envió el correo de verificación a ' . $usuario->correo . '.'
+                    : 'Usuario creado, pero no se pudo enviar el correo de verificación. Revise la configuración del correo y use «Reenviar correo» en la lista.'
+            );
     }
 
     /**
@@ -94,8 +111,18 @@ class UsuarioController extends Controller
         $datos = $request->validated();
 
         // Si el administrador asigna una contraseña nueva, el usuario debe cambiarla al entrar.
-        if (!blank($datos['contrasenha'] ?? null)) {
+        $contrasenhaNueva = !blank($datos['contrasenha'] ?? null) ? (string) $datos['contrasenha'] : null;
+
+        if ($contrasenhaNueva !== null) {
             $datos['debe_cambiar_contrasenha'] = true;
+        }
+
+        // Si cambia el correo, la dirección nueva debe verificarse (también en cuentas de seeders).
+        $cambiaCorreo = Str::lower(trim((string) ($datos['correo'] ?? $usuario->correo)))
+            !== Str::lower(trim((string) $usuario->correo));
+
+        if ($cambiaCorreo) {
+            $datos['verificacion_cuenta'] = Usuario::VERIFICACION_PENDIENTE;
         }
 
         // El monto del salario no se guarda en la bitácora: solo que cambió.
@@ -138,6 +165,8 @@ class UsuarioController extends Controller
                 . ' (' . $usuario->correo . ')'
             );
 
+            $correoEnviado = $this->correosDeCuenta($usuario, $contrasenhaNueva, $cambiaCorreo);
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Usuario actualizado correctamente',
@@ -147,7 +176,12 @@ class UsuarioController extends Controller
 
             return redirect()
                 ->route('usuarios')
-                ->with('success', 'Usuario actualizado correctamente');
+                ->with(
+                    $correoEnviado === false ? 'warning' : 'success',
+                    $correoEnviado === false
+                        ? 'Usuario actualizado, pero no se pudo enviar el correo. Revise la configuración del correo e inténtelo de nuevo.'
+                        : 'Usuario actualizado correctamente' . ($correoEnviado ? '. Se envió un correo a ' . $usuario->correo . '.' : '')
+                );
         }
 
         return redirect()
@@ -220,5 +254,67 @@ class UsuarioController extends Controller
         return redirect()
             ->route('usuarios')
             ->with('error', $mensaje);
+    }
+
+    /**
+     * Reenvía el correo de verificación de una cuenta que aún no la completó. La contraseña
+     * anterior no se guarda en claro, así que se genera una temporal nueva (de un solo uso)
+     * que viaja en el mismo correo; no se muestra en pantalla.
+     */
+    public function reenviarCredenciales(Usuario $usuario): RedirectResponse
+    {
+        if (!$usuario->verificacionPendiente() || $usuario->id_estado === Usuario::ESTADO_ELIMINADO) {
+            return redirect()
+                ->route('usuarios')
+                ->with('error', 'Solo se puede reenviar el correo a cuentas que aún no verificaron su correo.');
+        }
+
+        $contrasenhaTemporal = Usuario::generarContrasenhaTemporal();
+
+        $usuario->forceFill([
+            'contrasenha' => $contrasenhaTemporal,
+            'debe_cambiar_contrasenha' => true,
+        ])->save();
+
+        Bitacora::registrar(
+            Bitacora::ACTUALIZADO,
+            'USUARIOS',
+            $usuario->getKey(),
+            'Correo de verificación reenviado a ' . $usuario->correo . ' con una contraseña temporal nueva.'
+        );
+
+        $enviado = CorreosService::credenciales($usuario, $contrasenhaTemporal, CorreosService::CUENTA_REENVIO);
+
+        return redirect()
+            ->route('usuarios')
+            ->with(
+                $enviado ? 'success' : 'warning',
+                $enviado
+                    ? 'Se reenvió el correo de verificación a ' . $usuario->correo . ' con una contraseña temporal nueva.'
+                    : 'No se pudo enviar el correo. Revise la configuración del correo e inténtelo de nuevo.'
+            );
+    }
+
+    /**
+     * Correos al editar una cuenta. Devuelve null si no corresponde enviar nada, o si se envió.
+     * Contraseña nueva: contraseña temporal (con el enlace si la cuenta sigue sin verificar).
+     * Correo nuevo: enlace para verificar la dirección. Las cuentas de los seeders no reciben correos.
+     */
+    private function correosDeCuenta(Usuario $usuario, ?string $contrasenhaNueva, bool $cambiaCorreo): ?bool
+    {
+        $usuario->refresh();
+
+        if (
+            $usuario->verificacion_cuenta === Usuario::VERIFICACION_OMITIDA ||
+            ($contrasenhaNueva === null && !$cambiaCorreo)
+        ) {
+            return null;
+        }
+
+        return CorreosService::credenciales(
+            $usuario,
+            $contrasenhaNueva,
+            $contrasenhaNueva !== null ? CorreosService::CUENTA_RESTABLECIDA : CorreosService::CUENTA_CORREO
+        );
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Requests\InsertarPagoRequest;
 use App\Models\Bitacora;
 use App\Models\Factura;
 use App\Models\Pago;
+use App\Services\CorreosService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -76,8 +77,11 @@ class PagoController extends Controller
             Str::limit($descripcion, 250)
         );
 
+        // Constancia para el paciente, solo si tiene un correo válido registrado.
+        $constanciaEnviada = CorreosService::pagoRecibido($pago);
+
         return redirect()
             ->route('facturas.ver', ['id' => $pago->id_factura])
-            ->with('success', 'Pago ' . $pago->referencia . ' registrado correctamente.');
+            ->with('success', 'Pago ' . $pago->referencia . ' registrado correctamente.' . ($constanciaEnviada ? ' Se envió la constancia al correo del paciente.' : ''));
     }
 }

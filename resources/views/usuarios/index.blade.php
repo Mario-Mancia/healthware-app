@@ -140,6 +140,12 @@
                             {{-- CORREO --}}
                             <td class="hw-email">
                                 {{ $usuario->correo }}
+                                @if($usuario->verificacionPendiente())
+                                    <span class="hw-status hw-status-warning">
+                                        <span class="hw-status-dot"></span>
+                                        Sin verificar
+                                    </span>
+                                @endif
                             </td>
 
 
@@ -195,6 +201,23 @@
                                                     edit
                                                 </span>
                                         </button>
+
+
+                                        {{-- REENVIAR CORREO (solo cuentas sin verificar) --}}
+                                        @if($usuario->verificacionPendiente())
+                                            <form method="POST"
+                                                  action="{{ route('usuarios.reenviar', ['usuario' => $usuario->id]) }}"
+                                                  class="d-inline"
+                                                  data-confirmar="¿Reenviar el correo de verificación a {{ $usuario->correo }}? Se generará una contraseña temporal nueva y la anterior dejará de servir.">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="hw-action-button"
+                                                        title="Reenviar correo de verificación"
+                                                        aria-label="Reenviar correo de verificación">
+                                                    <span class="material-symbols-outlined">forward_to_inbox</span>
+                                                </button>
+                                            </form>
+                                        @endif
 
 
                                         {{-- ELIMINAR --}}
@@ -594,7 +617,7 @@
 
                                 <div>
                                     <h3>Seguridad</h3>
-                                    <p>Establece las credenciales de acceso.</p>
+                                    <p>Establece la contraseña temporal: se envía por correo junto con un enlace para verificar la cuenta, así que el correo debe ser real.</p>
                                 </div>
                             </div>
 
@@ -982,7 +1005,7 @@
 
                                 <div>
                                     <h3>Seguridad</h3>
-                                    <p>Actualiza las credenciales cuando sea necesario.</p>
+                                    <p>Actualiza las credenciales cuando sea necesario. Si cambia la contraseña o el correo, el usuario recibe un correo nuevo.</p>
                                 </div>
                             </div>
 

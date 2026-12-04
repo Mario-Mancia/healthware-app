@@ -159,9 +159,29 @@ class Orden extends Model
 
             'detalles.*.cantidad' => [
                 'sometimes',
-                'numeric',
-                'gt:0',
-                'max:99999999.99',
+                'integer',
+                'min:1',
+                'max:999',
+            ],
+
+            // Medicamentos opcionales de la orden: el precio sale del catálogo.
+            'medicamentos' => [
+                'nullable',
+                'array',
+                'max:50',
+            ],
+
+            'medicamentos.*.id_medicamento' => [
+                'required',
+                'integer',
+                'exists:medicamentos,id',
+            ],
+
+            'medicamentos.*.cantidad' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:999',
             ],
         ];
     }
@@ -283,7 +303,7 @@ class Orden extends Model
     }
 
     /**
-     * Registra una orden con sus servicios. El precio de cada servicio sale
+     * Registra una orden con sus servicios y, si los hay, sus medicamentos. El precio de cada servicio sale
      * siempre del catálogo, nunca de quien crea la orden.
      */
     public static function insertar(array $datos): Orden
@@ -292,6 +312,8 @@ class Orden extends Model
             $datos = static::rules($datos);
 
             $detalles = $datos['detalles'];
+            $medicamentos = $datos['medicamentos'] ?? [];
+            unset($datos['medicamentos']);
             unset($datos['detalles']);
 
             $datos['numero_orden'] = static::generarNumero();
@@ -302,6 +324,10 @@ class Orden extends Model
 
             foreach ($detalles as $detalle) {
                 DetalleOrden::agregar($orden->getKey(), $detalle);
+            }
+
+            foreach ($medicamentos as $medicamento) {
+                DetalleOrden::agregarMedicamento($orden->getKey(), $medicamento);
             }
 
             return $orden->load([

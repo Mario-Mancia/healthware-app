@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\InsertarOrdenRequest;
 use App\Models\Bitacora;
+use App\Models\Medicamento;
 use App\Models\Orden;
 use App\Models\Servicio;
 use App\Models\Usuario;
@@ -32,6 +33,7 @@ class OrdenController extends Controller
         return view('ordenes.index', [
             'ordenes' => $ordenes,
             'servicios' => Servicio::mostrarTodos(),
+            'medicamentos' => Medicamento::mostrarTodos(),
         ]);
     }
 

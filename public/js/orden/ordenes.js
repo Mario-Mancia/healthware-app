@@ -18,7 +18,7 @@
         let total = 0;
 
         formulario.querySelectorAll('[data-linea]').forEach((linea) => {
-            const select = linea.querySelector('select[data-orden-servicio]');
+            const select = linea.querySelector('select[data-orden-servicio], select[data-orden-medicamento]');
             const cantidad = Number(linea.querySelector('input[data-orden-cantidad]')?.value || 0);
             const precio = Number(select?.selectedOptions[0]?.dataset.precio || 0);
             const subtotal = Math.max(0, cantidad) * precio;
@@ -91,7 +91,7 @@
                 const tabla = document.createElement('table');
                 tabla.className = 'table hw-subtable';
                 const encabezado = tabla.createTHead().insertRow();
-                ['Servicio', 'Cantidad', 'Precio', 'Subtotal'].forEach((titulo) => {
+                ['Concepto', 'Cantidad', 'Precio', 'Subtotal'].forEach((titulo) => {
                     const th = document.createElement('th');
                     th.textContent = titulo;
                     encabezado.appendChild(th);

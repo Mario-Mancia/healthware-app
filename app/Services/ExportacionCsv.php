@@ -257,6 +257,7 @@ class ExportacionCsv
                     'Estado' => fn (Usuario $m) => $m->estado?->estado,
                     'Salario' => fn (Usuario $m) => $this->dinero($m->salario),
                     'Debe cambiar contraseña' => fn (Usuario $m) => $this->si($m->debe_cambiar_contrasenha),
+                    'Verificación del correo' => fn (Usuario $m) => $m->verificacion_cuenta,
                     'Creado' => fn (Usuario $m) => $this->fechaHora($m->created_at),
                 ],
             ],

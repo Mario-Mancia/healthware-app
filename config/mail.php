@@ -45,7 +45,7 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => env('MAIL_TIMEOUT', 10),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
@@ -109,6 +109,19 @@ return [
     | used globally for all emails that are sent by your application.
     |
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dirección pública de los enlaces de los correos
+    |--------------------------------------------------------------------------
+    |
+    | Con la que se arman los enlaces de los correos (verificación de cuenta). Si
+    | está vacía se usa la dirección con la que se abrió el sistema, que solo sirve
+    | en ese mismo equipo. Ejemplo: MAIL_URL_ENLACES=http://192.168.1.20:8000
+    |
+    */
+
+    'url_enlaces' => env('MAIL_URL_ENLACES'),
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

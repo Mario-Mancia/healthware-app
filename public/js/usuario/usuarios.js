@@ -930,6 +930,10 @@ const Usuarios = (() => {
 
         inicializarLimpieza();
 
+        $('form[data-confirmar]').on('submit', function (evento) {
+            if (!window.confirm(this.dataset.confirmar)) evento.preventDefault();
+        });
+
         inicializarEventosCampos();
     }
 

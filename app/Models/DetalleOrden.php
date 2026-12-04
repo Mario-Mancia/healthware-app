@@ -110,6 +110,33 @@ class DetalleOrden extends Model
     }
 
     /**
+     * Agrega un medicamento a una orden de servicios. Igual que con los servicios, el
+     * precio sale siempre del catálogo y se copia a la línea al registrarla.
+     */
+    public static function agregarMedicamento(int $idOrden, array $detalle): DetalleOrden
+    {
+        $medicamento = Medicamento::findOrFail($detalle['id_medicamento']);
+
+        $cantidad = (int) ($detalle['cantidad'] ?? 1);
+        $precio = (float) $medicamento->precio;
+
+        $nombre = trim(
+            $medicamento->nombre
+            . ($medicamento->concentracion ? ' ' . $medicamento->concentracion : '')
+            . ($medicamento->presentacion ? ' · ' . $medicamento->presentacion : '')
+        );
+
+        return static::create([
+            'id_orden' => $idOrden,
+            'id_medicamento' => $medicamento->getKey(),
+            'descripcion' => mb_substr($nombre, 0, 255),
+            'cantidad' => $cantidad,
+            'precio_unitario' => $precio,
+            'subtotal' => round($cantidad * $precio, 2),
+        ]);
+    }
+
+    /**
      * Agrega una línea a una orden de alta hospitalaria. A diferencia de
      * agregar(), el precio no sale del catálogo de hoy sino del que se copió
      * al registrar el cargo en el ingreso. La línea es un servicio o un

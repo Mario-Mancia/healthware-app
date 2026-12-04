@@ -205,7 +205,7 @@
                         <div class="hw-modal-icon"><span class="material-symbols-outlined">assignment</span></div>
                         <div>
                             <h2 class="hw-modal-title" id="tmodalNuevaOrden">Nueva orden de servicios</h2>
-                            <p class="hw-modal-subtitle">Indique el paciente por su DUI y agregue los servicios prestados.</p>
+                            <p class="hw-modal-subtitle">Indique el paciente por su DUI y agregue los servicios prestados y, si corresponde, los medicamentos.</p>
                         </div>
                     </div>
                     <button type="button" class="hw-modal-close" data-bs-dismiss="modal" aria-label="Cerrar">
@@ -292,11 +292,57 @@
                                 Agregar servicio
                             </button>
                         </div>
+                        <h3 class="hw-form-section-heading mt-4">Medicamentos (opcional)</h3>
+                        @php $medicamentosOrden = old('medicamentos', []); @endphp
+                        <div data-hw-lineas data-lineas-minimo="0" data-lineas-siguiente="{{ count($medicamentosOrden) }}">
+                            <div class="hw-lineas-lista" data-lineas-lista>
+                                @foreach($medicamentosOrden as $i => $linea)
+                                    <div class="hw-linea" data-linea>
+                                        <select name="medicamentos[{{ $i }}][id_medicamento]" class="form-select" data-orden-medicamento required aria-label="Medicamento">
+                                            <option value="">Medicamento</option>
+                                            @foreach($medicamentos->sortBy('nombre') as $medicamento)
+                                                <option value="{{ $medicamento->id }}" data-precio="{{ $medicamento->precio }}" @selected((string) ($linea['id_medicamento'] ?? '') === (string) $medicamento->id)>
+                                                    {{ $medicamento->nombre }}{{ $medicamento->concentracion ? ' ' . $medicamento->concentracion : '' }} (${{ number_format((float) $medicamento->precio, 2) }} c/u)
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <input type="number" name="medicamentos[{{ $i }}][cantidad]" class="form-control" data-orden-cantidad
+                                               min="1" max="999" step="1" value="{{ $linea['cantidad'] ?? 1 }}" aria-label="Cantidad">
+                                        <span class="hw-linea-subtotal" data-linea-subtotal>$0.00</span>
+                                        <button type="button" class="btn btn-icon" data-lineas-quitar aria-label="Quitar medicamento">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <template data-lineas-plantilla>
+                                <div class="hw-linea" data-linea>
+                                    <select name="medicamentos[__I__][id_medicamento]" class="form-select" data-orden-medicamento required aria-label="Medicamento">
+                                        <option value="">Medicamento</option>
+                                        @foreach($medicamentos->sortBy('nombre') as $medicamento)
+                                            <option value="{{ $medicamento->id }}" data-precio="{{ $medicamento->precio }}">
+                                                {{ $medicamento->nombre }}{{ $medicamento->concentracion ? ' ' . $medicamento->concentracion : '' }} (${{ number_format((float) $medicamento->precio, 2) }} c/u)
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <input type="number" name="medicamentos[__I__][cantidad]" class="form-control" data-orden-cantidad
+                                           min="1" max="999" step="1" value="1" aria-label="Cantidad">
+                                    <span class="hw-linea-subtotal" data-linea-subtotal>$0.00</span>
+                                    <button type="button" class="btn btn-icon" data-lineas-quitar aria-label="Quitar medicamento">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                </div>
+                            </template>
+                            <button type="button" class="btn btn-tonal mt-3" data-lineas-agregar>
+                                <span class="material-symbols-outlined">add</span>
+                                Agregar medicamento
+                            </button>
+                        </div>
                         <div class="hw-orden-total">
                             <span>Total estimado (IVA incluido)</span>
                             <span data-orden-total>$0.00</span>
                         </div>
-                        <p class="hw-field-hint mt-2">El precio de cada servicio sale del catálogo e incluye el IVA. El contador aplica el descuento, si corresponde, al facturar.</p>
+                        <p class="hw-field-hint mt-2">El precio de cada servicio y medicamento sale del catálogo e incluye el IVA. El contador aplica el descuento, si corresponde, al facturar.</p>
                     </div>
                     <div class="hw-modal-footer">
                         <button type="button" class="btn btn-tonal" data-bs-dismiss="modal">Cancelar</button>

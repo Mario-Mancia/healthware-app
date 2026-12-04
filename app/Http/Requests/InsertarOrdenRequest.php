@@ -49,6 +49,15 @@ class InsertarOrdenRequest extends SolicitudConPaciente
             'detalles.*.cantidad.integer' => 'La cantidad debe ser un número entero.',
             'detalles.*.cantidad.min' => 'La cantidad mínima es 1.',
             'detalles.*.cantidad.max' => 'La cantidad máxima es 999.',
+            'medicamentos.array' => 'Los medicamentos de la orden no son válidos.',
+            'medicamentos.max' => 'Una orden admite hasta 50 medicamentos.',
+            'medicamentos.*.id_medicamento.required' => 'Seleccione el medicamento.',
+            'medicamentos.*.id_medicamento.integer' => 'El medicamento seleccionado no es válido.',
+            'medicamentos.*.id_medicamento.exists' => 'El medicamento seleccionado no existe.',
+            'medicamentos.*.cantidad.required' => 'Indique la cantidad del medicamento.',
+            'medicamentos.*.cantidad.integer' => 'La cantidad del medicamento debe ser un número entero.',
+            'medicamentos.*.cantidad.min' => 'La cantidad mínima del medicamento es 1.',
+            'medicamentos.*.cantidad.max' => 'La cantidad máxima del medicamento es 999.',
         ];
     }
 

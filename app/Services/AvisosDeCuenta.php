@@ -56,6 +56,7 @@ class AvisosDeCuenta
         }
 
         $this->avisarCambiosDeAdministracion($usuario, $cambios, $idActor);
+        $this->enviarCorreosDeSeguridad($usuario, $cambios, $originales, $idActor);
     }
 
     /**
@@ -86,6 +87,18 @@ class AvisosDeCuenta
                     . 'tras ' . self::LIMITE_INTENTOS . ' intentos fallidos. Si no fue usted, cambie su '
                     . 'contraseña y avise al administrador.',
                 route('contrasenha.cambiar', [], false)
+            );
+
+            CorreosService::avisar(
+                [$usuario],
+                '[URGENTE] HealthWare: inicio de sesión bloqueado',
+                'Inicio de sesión bloqueado temporalmente',
+                [
+                    'Se bloquearon por unos minutos los inicios de sesión con su correo tras ' . self::LIMITE_INTENTOS . ' intentos fallidos.',
+                    'Si no fue usted, cambie su contraseña en cuanto pueda y avise al administrador.',
+                ],
+                CorreosService::ruta('login'),
+                'Ir a HealthWare'
             );
         } catch (Throwable $error) {
             report($error);
@@ -153,6 +166,53 @@ class AvisosDeCuenta
             ->where('registro_id', $usuario->getKey())
             ->where('descripcion', self::BITACORA_CAMBIO_CLAVE)
             ->exists();
+    }
+
+    // Avisos de seguridad por correo (solo a direcciones verificadas)
+
+    /**
+     * Correo cuando un administrador cambia el correo o el rol de una cuenta. El cambio de
+     * contraseña no se repite aquí: ya viaja en el correo de credenciales.
+     */
+    private function enviarCorreosDeSeguridad(Usuario $usuario, array $cambios, array $originales, int $idActor): void
+    {
+        $quien = AyudaNotificaciones::nombreUsuario($idActor);
+
+        // El correo anterior (si estaba verificado) se entera del cambio; el nuevo recibe el enlace de verificación.
+        if (
+            array_key_exists('correo', $cambios) &&
+            ($originales['verificacion_cuenta'] ?? null) === Usuario::VERIFICACION_VERIFICADA &&
+            !empty($originales['correo'])
+        ) {
+            CorreosService::avisarDireccion(
+                (string) $originales['correo'],
+                (string) $usuario->nombres,
+                '[URGENTE] HealthWare: cambió el correo de su cuenta',
+                'El correo de su cuenta fue cambiado',
+                [
+                    $quien . ' cambió el correo de acceso de su cuenta de HealthWare a ' . $cambios['correo'] . '.',
+                    'Si no esperaba este cambio, avise de inmediato al administrador.',
+                ]
+            );
+        }
+
+        if (array_key_exists('id_rol', $cambios) && $usuario->recibeCorreos()) {
+            $rol = Rol::query()->whereKey($cambios['id_rol'])->value('rol');
+
+            if ($rol) {
+                CorreosService::avisar(
+                    [$usuario],
+                    '[URGENTE] HealthWare: cambió el rol de su cuenta',
+                    'El rol de su cuenta fue cambiado',
+                    [
+                        $quien . ' cambió su rol a ' . $rol . '. Sus permisos en el sistema cambian desde ahora.',
+                        'Si no esperaba este cambio, avise al administrador.',
+                    ],
+                    CorreosService::ruta('login'),
+                    'Ir a HealthWare'
+                );
+            }
+        }
     }
 
     // Cambios hechos por un administrador

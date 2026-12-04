@@ -34,6 +34,7 @@ use App\Http\Controllers\ServicioController;
 use App\Http\Controllers\TipoSanguineoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ValidacionController;
+use App\Http\Controllers\VerificacionCuentaController;
 use App\Http\Controllers\AccesoExcepcionalController;
 use App\Http\Controllers\AuditoriaExpedienteController;
 use App\Http\Controllers\ReferenciaMedicaController;
@@ -51,6 +52,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('login', [LoginController::class, 'index'])->name('login');
 Route::post('login', [LoginController::class, 'login'])->middleware('throttle:20,1');
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+
+// Verificación del correo de una cuenta nueva: enlace firmado que llega por correo (no requiere sesión)
+Route::get('verificar-cuenta/{usuario}/{huella}', [VerificacionCuentaController::class, 'verificar'])->whereNumber('usuario')->middleware('throttle:20,1')->name('cuenta.verificar');
 
 // RUTAS PROTEGIDAS
 Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
@@ -135,6 +139,7 @@ Route::middleware(['auth', 'rol', 'no-cache'])->group(function () {
             Route::get('usuarios/{id}/buscar', [UsuarioController::class, 'buscarUsuarioXId'])->name('usuarios.buscar');
             Route::put('usuarios/{usuario}', [UsuarioController::class, 'actualizarUsuario'])->name('usuarios.actualizar');
             Route::delete('usuarios/{usuario}', [UsuarioController::class, 'eliminarUsuario'])->name('usuarios.eliminar');
+            Route::post('usuarios/{usuario}/reenviar-credenciales', [UsuarioController::class, 'reenviarCredenciales'])->whereNumber('usuario')->middleware('throttle:10,1')->name('usuarios.reenviar');
 
             // Administración de catálogos
             // Tipos sanguíneos
